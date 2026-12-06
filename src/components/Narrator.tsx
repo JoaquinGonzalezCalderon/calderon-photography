@@ -13,12 +13,13 @@ const pauses: Record<string, number> = { ',': 220, '.': 320, '?': 320, '!': 320,
  * Cartoon narrator: types its lines with lip-sync, blinks, breathes, looks toward
  * the pointer and answers when tapped. Sprites are stacked and switched by `data-frame`.
  */
-export function Narrator({ isReady }: { isReady: boolean }) {
+export function Narrator({ isReady, onSpeechChange }: { isReady: boolean; /** Told when the speech bubble shows or hides, so the cover can make room for it */ onSpeechChange?: (visible: boolean) => void }) {
   const [isVisible, setIsVisible] = useState(false)
   const [frame, setFrame] = useState<Frame>('idle')
   const [look, setLook] = useState<Look>('center')
   const [text, setText] = useState('')
   const [isSpeechVisible, setIsSpeechVisible] = useState(false)
+  useEffect(() => { onSpeechChange?.(isSpeechVisible) }, [isSpeechVisible, onSpeechChange])
   const [isTalking, setIsTalking] = useState(false)
   const [hop, setHop] = useState(0)
   const [spoken, setSpoken] = useState('')

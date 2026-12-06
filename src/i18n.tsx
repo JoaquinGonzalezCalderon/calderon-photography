@@ -18,6 +18,9 @@ const es = {
   nav: { home: 'Calderón, inicio', sections: 'Secciones', contact: 'Contacto' },
   footer: { titleTop: '¿Hacemos algo', titleBottom: 'juntos?', lede: 'Sitios, apps o fotos para tu marca o evento. Escribime y lo vemos.', place: 'Entre Ríos, Argentina' },
   news: {
+    heading: 'Novedades',
+    expand: 'Ver las novedades en grande',
+    collapse: 'Achicar las novedades',
     label: 'Nuevo',
     aria: 'Novedades del portfolio',
     item: (n: number, total: number) => `Novedad ${n} de ${total}`,
@@ -240,6 +243,9 @@ const en: Messages = {
   nav: { home: 'Calderón, home', sections: 'Sections', contact: 'Contact' },
   footer: { titleTop: 'Shall we make', titleBottom: 'something?', lede: 'Websites, apps or photos for your brand or event. Drop me a line and we’ll figure it out.', place: 'Entre Ríos, Argentina' },
   news: {
+    heading: 'Latest updates',
+    expand: 'Show updates larger',
+    collapse: 'Make updates smaller',
     label: 'New',
     aria: 'Portfolio news',
     item: (n, total) => `News ${n} of ${total}`,
@@ -460,6 +466,9 @@ const pt: Messages = {
   nav: { home: 'Calderón, início', sections: 'Seções', contact: 'Contato' },
   footer: { titleTop: 'Vamos fazer algo', titleBottom: 'juntos?', lede: 'Sites, apps ou fotos para a sua marca ou evento. Me escreve e a gente vê.', place: 'Entre Ríos, Argentina' },
   news: {
+    heading: 'Novidades',
+    expand: 'Ver as novidades em tamanho grande',
+    collapse: 'Diminuir as novidades',
     label: 'Novo',
     aria: 'Novidades do portfólio',
     item: (n, total) => `Novidade ${n} de ${total}`,
@@ -680,6 +689,9 @@ const zh: Messages = {
   nav: { home: 'Calderón，首页', sections: '栏目', contact: '联系' },
   footer: { titleTop: '一起做点', titleBottom: '什么吧？', lede: '网站、应用，或为品牌和活动拍摄。给我留言，我们聊聊。', place: '阿根廷 · 恩特雷里奥斯' },
   news: {
+    heading: '最新动态',
+    expand: '放大显示最新动态',
+    collapse: '缩小最新动态',
     label: '最新',
     aria: '作品集动态',
     item: (n, total) => `第 ${n} 条动态，共 ${total} 条`,

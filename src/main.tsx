@@ -11,5 +11,6 @@ import './styles.css'
 import './motion.css'
 import './zine.css'
 import './home.css'
+import './dark-home.css'
 
 createRoot(document.getElementById('root')!).render(<StrictMode><I18nProvider><App /></I18nProvider></StrictMode>)

@@ -257,7 +257,7 @@ function LangSwitch() {
   </div>
 }
 
-function SiteFooter({ showContact }: { showContact: boolean }) {
+function SiteFooter({ showContact, immediate }: { showContact: boolean; immediate?: boolean }) {
   const { t } = useI18n()
   const contacts = [
     { label: 'WhatsApp', value: '11 3369-3052', href: links.whatsapp },
@@ -266,7 +266,7 @@ function SiteFooter({ showContact }: { showContact: boolean }) {
     { label: 'GitHub', value: 'JoaquinGonzalezCalderon', href: links.github },
   ]
   return <footer className="site-footer" id={showContact ? 'contacto' : undefined}>
-    {showContact && <div className="contact" data-reveal>
+    {showContact && <div className={immediate ? 'contact is-in' : 'contact'} data-reveal>
       <h2 className="contact-title doodle"><span className="reveal-line"><span>{t.footer.titleTop}</span></span><span className="reveal-line"><span>{t.footer.titleBottom}</span></span></h2>
       <p className="contact-lede">{t.footer.lede}</p>
       <ul className="contact-list">
@@ -278,6 +278,8 @@ function SiteFooter({ showContact }: { showContact: boolean }) {
       <span>© 2026 Joaquín Gonzalez Calderón</span>
       <span>{t.footer.place}</span>
     </div>
+    {/* The surname, huge and outlined, cut off by the bottom of the page */}
+    <div className="footer-giant" aria-hidden="true">Calderón</div>
   </footer>
 }
 
@@ -287,41 +289,53 @@ function Arrow() {
 
 /** Latest additions to the portfolio, newest first. Each one links to where it lives. Only the newest five show, so adding one on top drops the oldest. */
 /** Text and note for each one live in `news.items` of src/i18n.tsx, under the same `id`. */
-type NewsItem = { id: keyof Messages['news']['items']; title: string; image: string; area: Area; anchor: string }
+type NewsItem = { id: keyof Messages['news']['items']; title: string; image: string; area: Area; anchor: string; /** Bigger picture for the featured layout; falls back to the small thumbnail */ large?: string }
+/** An album's cover at medium size, for the featured news layout */
+const albumLarge = (id: string) => { const album = albums.find((item) => item.id === id); return album ? albumCover(album).medium : undefined }
 const news: NewsItem[] = ([
-  { id: 'raygal', title: 'Raygal', image: '/areas/news/raygal.webp', area: 'systems', anchor: 'raygal' },
-  { id: 'latoska', title: 'Torneo Pádel La Toska 6/11/2026', image: '/areas/news/latoska.webp', area: 'photography', anchor: 'albumes' },
-  { id: 'sueltas', title: 'Fotos sueltas', image: '/areas/news/sueltas.webp', area: 'photography', anchor: 'sueltas' },
-  { id: 'tpf', title: 'TPF Computación Avanzada', image: '/areas/news/tfi.webp', area: 'systems', anchor: 'tpf' },
-  { id: 'padel', title: 'Torneo LocosXelPadelBv', image: '/areas/news/padel.webp', area: 'photography', anchor: 'albumes' },
-  { id: 'calde', title: 'Calde', image: '/areas/news/calde.webp', area: 'systems', anchor: 'calde' },
-  { id: 'cflap', title: 'C FLAP', image: '/areas/news/cflap.webp', area: 'systems', anchor: 'cflap' },
-  { id: 'desfile', title: 'Desfile Concepción', image: '/areas/news/desfile-concepcion.webp', area: 'photography', anchor: 'albumes' },
-  { id: 'cuad', title: 'CUAD', image: '/areas/news/cuad.webp', area: 'systems', anchor: 'cuad' },
-  { id: 'enjambre', title: 'ENJAMBRE', image: '/areas/news/enjambre.webp', area: 'systems', anchor: 'enjambre' },
-  { id: 'may', title: 'MAY', image: '/areas/news/may.webp', area: 'systems', anchor: 'may' },
-  { id: 'docentes', title: 'Docentes E', image: '/areas/news/docentes-e.webp', area: 'photography', anchor: 'albumes' },
-  { id: 'voider', title: 'Voider Goat', image: '/areas/news/voider.webp', area: 'systems', anchor: 'voider' },
+  { id: 'raygal', title: 'Raygal', image: '/areas/news/raygal.webp', area: 'systems', anchor: 'raygal', large: '/areas/jgc-raygal.webp' },
+  { id: 'latoska', title: 'Torneo Pádel La Toska 6/11/2026', image: '/areas/news/latoska.webp', area: 'photography', anchor: 'albumes', large: albumLarge('latoska') },
+  { id: 'sueltas', title: 'Fotos sueltas', image: '/areas/news/sueltas.webp', area: 'photography', anchor: 'sueltas', large: allPhotos.find((photo) => photo.id === loosePhotoIds[0])?.medium },
+  { id: 'tpf', title: 'TPF Computación Avanzada', image: '/areas/news/tfi.webp', area: 'systems', anchor: 'tpf', large: '/areas/tfi-home.webp' },
+  { id: 'padel', title: 'Torneo LocosXelPadelBv', image: '/areas/news/padel.webp', area: 'photography', anchor: 'albumes', large: albumLarge('padel') },
+  { id: 'calde', title: 'Calde', image: '/areas/news/calde.webp', area: 'systems', anchor: 'calde', large: '/areas/calde-widget.webp' },
+  { id: 'cflap', title: 'C FLAP', image: '/areas/news/cflap.webp', area: 'systems', anchor: 'cflap', large: '/areas/cflap-board.webp' },
+  { id: 'desfile', title: 'Desfile Concepción', image: '/areas/news/desfile-concepcion.webp', area: 'photography', anchor: 'albumes', large: albumLarge('desfileconcepcion') },
+  { id: 'cuad', title: 'CUAD', image: '/areas/news/cuad.webp', area: 'systems', anchor: 'cuad', large: '/areas/cuad-home.webp' },
+  { id: 'enjambre', title: 'ENJAMBRE', image: '/areas/news/enjambre.webp', area: 'systems', anchor: 'enjambre', large: '/areas/enjambre-drones.webp' },
+  { id: 'may', title: 'MAY', image: '/areas/news/may.webp', area: 'systems', anchor: 'may', large: '/areas/may-home.webp' },
+  { id: 'docentes', title: 'Docentes E', image: '/areas/news/docentes-e.webp', area: 'photography', anchor: 'albumes', large: albumLarge('docentes-e') },
+  { id: 'voider', title: 'Voider Goat', image: '/areas/news/voider.webp', area: 'systems', anchor: 'voider', large: '/areas/voidergoat-album.webp' },
 ] satisfies NewsItem[]).slice(0, 5)
 
-function NewsTicker({ onNavigate }: { onNavigate: (area: PortfolioArea) => void }) {
+function NewsTicker({ onNavigate, expandable = false }: { onNavigate: (area: PortfolioArea) => void; /** Adds a button that switches between the thin rail and a large featured view */ expandable?: boolean }) {
+  // Thin by default; the size someone picks is remembered on this device
+  const [expanded, setExpanded] = useState(() => { try { return expandable && localStorage.getItem('calderon-news-expanded') === '1' } catch { return false } })
+  const toggleSize = () => setExpanded((value) => {
+    try { localStorage.setItem('calderon-news-expanded', value ? '0' : '1') } catch { /* private mode: just don't remember */ }
+    return !value
+  })
   // `from` keeps the outgoing item on screen while it slides away; `dir` says which way both move
   const [slide, setSlide] = useState<{ index: number; from: number; dir: 1 | -1 }>({ index: 0, from: -1, dir: 1 })
   const [paused, setPaused] = useState(false)
+  // Once someone steps through the news by hand it stops rotating on its own, so it never moves while they read
+  const [held, setHeld] = useState(false)
   const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const { t } = useI18n()
   // Warm the thumbnails so a slide never lands on an empty frame
-  useEffect(() => { news.forEach((entry) => { new Image().src = entry.image }) }, [])
+  useEffect(() => { news.forEach((entry) => { new Image().src = entry.large ?? entry.image }) }, [])
   const { index, from, dir } = slide
   const item = news[index]
-  const goTo = (next: number, direction: 1 | -1) => setSlide((current) => next === current.index ? current : { index: next, from: current.index, dir: direction })
+  const goTo = (next: number, direction: 1 | -1) => {
+    setHeld(true)
+    setSlide((current) => next === current.index ? current : { index: next, from: current.index, dir: direction })
+  }
   const step = (direction: 1 | -1) => goTo((index + direction + news.length) % news.length, direction)
   useEffect(() => {
-    if (paused || prefersReducedMotion()) return
-    // Restarts on every change, so a manual step gets a full turn before the next auto one
+    if (paused || held || prefersReducedMotion()) return
     const timer = window.setInterval(() => { if (!document.hidden) setSlide((current) => ({ index: (current.index + 1) % news.length, from: current.index, dir: 1 })) }, 4200)
     return () => window.clearInterval(timer)
-  }, [paused, index])
+  }, [paused, held, index])
   const open = (event: MouseEvent<HTMLAnchorElement>) => {
     if (swipe.current?.moved) { event.preventDefault(); return }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
@@ -352,32 +366,36 @@ function NewsTicker({ onNavigate }: { onNavigate: (area: PortfolioArea) => void 
   const roll = (entry: NewsItem) => {
     const copy: { text: string; note: string; title?: string } = t.news.items[entry.id]
     return <>
-      <span className="board-thumb"><img src={entry.image} alt="" width="144" height="96" /></span>
+      <span className="board-thumb"><img src={entry.large ?? entry.image} alt="" width="480" height="300" /></span>
       <span className="board-copy">
         <span className="board-meta">{t.areas[entry.area]}<i>{copy.note}</i></span>
-        <span className="board-text"><strong>{copy.title ?? entry.title}</strong> {copy.text}</span>
+        <span className="board-text"><strong>{copy.title ?? entry.title}</strong><span>{copy.text}</span></span>
       </span>
     </>
   }
-  return <aside className="board" aria-label={t.news.aria} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-    <span className="board-label"><i className="board-pulse" aria-hidden="true" />{t.news.label}</span>
+  return <aside className={`board${expandable && expanded ? ' is-expanded' : ''}`} aria-label={t.news.aria} onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
+    <div className="board-heading"><h2>{t.news.heading}</h2><span className="board-count">{pad(index + 1)} <i>/ {pad(news.length)}</i></span></div>
     <a className="board-item" href={`${pathForArea(item.area)}#${item.anchor}`} onClick={open}>
-      <span className="board-stage" style={{ '--dir': dir } as CSSProperties} aria-live="polite">
+      <span className="board-stage" style={{ '--dir': dir } as CSSProperties} aria-live={paused ? 'polite' : 'off'}>
         {from >= 0 && <span className="board-roll is-out" key={`out-${from}-${index}`} aria-hidden="true" onAnimationEnd={(event) => { if (event.target === event.currentTarget) setSlide((current) => ({ ...current, from: -1 })) }}>{roll(news[from])}</span>}
         <span className="board-roll is-in" key={`in-${index}`}>{roll(item)}</span>
       </span>
       <span className="board-go" aria-hidden="true"><Arrow /></span>
     </a>
     <span className="board-controls">
-      <span className="board-count" aria-hidden="true"><span className="board-count-now" key={index} style={{ '--dir': dir } as CSSProperties}>{pad(index + 1)}</span><i>/{pad(news.length)}</i></span>
-      <span className="board-dots">{news.map((entry, dot) => <button type="button" key={entry.id} className={dot === index ? 'is-on' : ''} onClick={() => goTo(dot, dot > index ? 1 : -1)} aria-label={t.news.item(dot + 1, news.length)} aria-current={dot === index || undefined}><i style={{ '--t': paused ? 'paused' : 'running' } as CSSProperties} /></button>)}</span>
+      <span className="board-dots">{news.map((entry, dot) => <button type="button" key={entry.id} className={dot === index ? 'is-on' : ''} onClick={() => goTo(dot, dot > index ? 1 : -1)} aria-label={t.news.item(dot + 1, news.length)} aria-current={dot === index || undefined}><i style={{ '--t': paused || held ? 'paused' : 'running' } as CSSProperties} /></button>)}</span>
       <button type="button" onClick={() => step(-1)} aria-label={t.news.prev}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>
       <button type="button" onClick={() => step(1)} aria-label={t.news.next}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg></button>
+      {expandable && <button type="button" className="board-size" onClick={toggleSize} aria-expanded={expanded} aria-label={expanded ? t.news.collapse : t.news.expand} title={expanded ? t.news.collapse : t.news.expand}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">{expanded ? <path d="M6 2v4H2M10 14v-4h4M14 6h-4V2M2 10h4v4" /> : <path d="M2 6V2h4M14 10v4h-4M10 2h4v4M6 14H2v-4" />}</svg>
+      </button>}
     </span>
   </aside>
 }
 
 function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) => void; isReady: boolean }) {
+  // While the narrator's bubble is up, the name and the photo slide left to make room for it
+  const [narratorTalking, setNarratorTalking] = useState(false)
   useReveal('home')
   const { t } = useI18n()
   const parallaxRef = usePointerParallax<HTMLElement>()
@@ -393,11 +411,14 @@ function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) 
     return { album, photos: [rest[Math.floor(rest.length / 3)], rest[Math.floor((rest.length * 2) / 3)], cover].filter(Boolean) }
   })
 
-  return <main className={`home${isReady ? ' is-ready' : ''}`}>
-    <NewsTicker onNavigate={onNavigate} />
-    <section ref={parallaxRef} className="hero-card" aria-labelledby="hero-title">
+  return <main className={`home home-dark${isReady ? ' is-ready' : ''}`}>
+    <NewsTicker onNavigate={onNavigate} expandable />
+    <section ref={parallaxRef} className={`hero-card${narratorTalking ? ' is-talking' : ''}`} aria-labelledby="hero-title">
       <p className="hero-strip"><span>Joaquín Gonzalez Calderón</span><a href={site.instagramUrl} target="_blank" rel="noreferrer">@joaquinncalderon</a></p>
-      <h1 className="hero-name" id="hero-title"><span className="hero-first">Joaquín Gonzalez </span><span className="hero-last">Calderón</span></h1>
+      <h1 className="hero-name" id="hero-title" aria-label="Joaquín Gonzalez Calderón">
+        <span className="hero-first">Joaquín Gonzalez </span>
+        <span className="hero-last">Calderón</span>
+      </h1>
       <figure className="hero-portrait">
         <img src="/areas/portrait-yo2.webp" alt={t.hero.portraitAlt} width="1239" height="1269" fetchPriority="high" />
       </figure>
@@ -405,7 +426,7 @@ function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) 
         {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.cases.albums(albums.length)}</span></a>)}
       </nav>
       <p className="hero-lead">{t.hero.lead[0]}<br />{t.hero.lead[1]}</p>
-      <Narrator isReady={isReady} />
+      <Narrator isReady={isReady} onSpeechChange={setNarratorTalking} />
     </section>
 
     <div className="case-grid" id="areas">
@@ -1174,14 +1195,34 @@ function AlbumCard({ album, index, layout, onOpen }: { album: Album; index: numb
   </article>
 }
 
+// A full-screen overlay acts as a modal: everything beside it goes inert, focus moves to its first
+// control and comes back to whatever opened it when it closes
+function useModalFocus<T extends HTMLElement>() {
+  const ref = useRef<T>(null)
+  useEffect(() => {
+    const overlay = ref.current
+    if (!overlay) return
+    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const background = [...(overlay.parentElement?.children ?? [])].filter((node) => node !== overlay && !node.hasAttribute('inert'))
+    background.forEach((node) => node.setAttribute('inert', ''))
+    overlay.querySelector<HTMLElement>('button, [href]')?.focus({ preventScroll: true })
+    return () => {
+      background.forEach((node) => node.removeAttribute('inert'))
+      trigger?.focus({ preventScroll: true })
+    }
+  }, [])
+  return ref
+}
+
 function AlbumOverlay({ album, transition, onClose, onOpenPhoto }: { album: Album; transition: Transition; onClose: () => void; onOpenPhoto: (photos: Photo[], index: number) => void }) {
+  const overlayRef = useModalFocus<HTMLElement>()
   const [isScrolled, setIsScrolled] = useState(false)
   const [view, setView] = useState<'orbit' | 'grid'>('orbit')
   const [frontPhoto, setFrontPhoto] = useState(0)
   const { t } = useI18n()
   const photos = albumPhotos(album)
   const orbitItems = useMemo(() => photos.map((photo, index) => ({ key: photo.id, src: photo.src, srcSet: `${photo.src} 640w, ${photo.medium} 1200w`, alt: t.album.enlarge(index + 1, photos.length) })), [album.id, t])
-  return <section className={`album-overlay transition-${transition}${isScrolled ? ' is-scrolled' : ''}`} onScroll={(event) => setIsScrolled(event.currentTarget.scrollTop > 24)} role="dialog" aria-modal="true" aria-label={t.album.dialog(album.title)}>
+  return <section ref={overlayRef} className={`album-overlay transition-${transition}${isScrolled ? ' is-scrolled' : ''}`} onScroll={(event) => setIsScrolled(event.currentTarget.scrollTop > 24)} role="dialog" aria-modal="true" aria-label={t.album.dialog(album.title)}>
     <div className="album-backdrop" />
     <div className="album-bar">
       <button className="pill-link" onClick={() => onClose()}><svg className="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg> {t.album.close}</button>
@@ -1213,8 +1254,9 @@ function AlbumOverlay({ album, transition, onClose, onOpenPhoto }: { album: Albu
 
 function PhotoLightbox({ photo, index, total, onClose, onMove }: { photo: Photo; index: number; total: number; onClose: () => void; onMove: (direction: 1 | -1) => void }) {
   const touchStart = useRef(0)
+  const lightboxRef = useModalFocus<HTMLDivElement>()
   const { t } = useI18n()
-  return <div className="lightbox" role="dialog" aria-modal="true" aria-label={t.lightbox.dialog} onTouchStart={(event) => { touchStart.current = event.changedTouches[0].clientX }} onTouchEnd={(event) => { const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) onMove(delta < 0 ? 1 : -1) }}>
+  return <div ref={lightboxRef} className="lightbox" role="dialog" aria-modal="true" aria-label={t.lightbox.dialog} onTouchStart={(event) => { touchStart.current = event.changedTouches[0].clientX }} onTouchEnd={(event) => { const delta = event.changedTouches[0].clientX - touchStart.current; if (Math.abs(delta) > 45) onMove(delta < 0 ? 1 : -1) }}>
     <div className="lightbox-bar"><span className="lightbox-count">{pad(index + 1)} / {pad(total)}</span><button className="pill-link" onClick={onClose}><svg className="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg> {t.album.close}</button></div>
     <img key={photo.id} src={photo.large} alt={t.lightbox.alt(index + 1, total)} />
     <div className="lightbox-controls">
