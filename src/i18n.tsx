@@ -27,6 +27,7 @@ const es = {
     prev: 'Novedad anterior',
     next: 'Novedad siguiente',
     items: {
+      colon: { title: 'Colón Hoy', text: 'La altura del río en Colón, si hay playa y el clima, en vivo', note: 'Proyecto nuevo' },
       raygal: { text: 'El video del sitio de yerba mate que estamos haciendo', note: 'Video nuevo' },
       calde: { text: 'Mi uso de Claude en un widget 3D para el escritorio', note: 'En desarrollo' },
       tpf: { text: 'El mismo filtro cartoon en secuencial, OpenMP, MPI e híbrido', note: 'Proyecto en equipo' },
@@ -50,7 +51,7 @@ const es = {
   },
   cases: {
     systemsRule: 'Apps y sitios web',
-    systemsFoot: '16 proyectos + 5 demos',
+    systemsFoot: '17 proyectos + 5 demos',
     systemsCta: 'Ver proyectos',
     photoRule: 'Amateur · eventos y marcas',
     albums: (n: number) => `${n} álbumes`,
@@ -97,6 +98,14 @@ const es = {
         { title: 'Gym', alt: 'Gym en Streak con los entrenamientos de la semana, objetivo, rutina y estadísticas' },
         { title: 'Perfil', alt: 'Perfil de Streak con avatar, nivel, frase motivadora, hábito y personalización' },
       ],
+    },
+    colon: {
+      kind: 'Datos en vivo · Sitio web',
+      lead: 'La altura del río Uruguay en Colón, hoy: si hay crecida, si hay playa y cómo viene el clima, en una sola página.',
+      text: 'Toma las lecturas oficiales de Prefectura Naval y del INA, las compara con el nivel de alerta y arma la historia de los últimos 30 días. Con eso responde lo que todos preguntan en verano: si las playas tienen arena con el río así. Suma el mapa satelital de la costa y el pronóstico por hora.',
+      points: ['Altura del día con tendencia y nivel de alerta', 'Veredicto de “día de playa” según el río y el clima', 'Historial de 30 días con máximos y mínimos', 'Estado de cada playa, mapa satelital y clima por hora'],
+      cta: 'Ver el río hoy',
+      barHist: 'Colón Hoy · Historial',
     },
     voider: {
       kind: 'Reproductor web · Música',
@@ -252,6 +261,7 @@ const en: Messages = {
     prev: 'Previous news',
     next: 'Next news',
     items: {
+      colon: { title: 'Colón Hoy', text: 'The river height in Colón, beach status and weather, live', note: 'New project' },
       raygal: { text: 'The video for the yerba mate site we’re building', note: 'New video' },
       calde: { text: 'My Claude usage in a 3D desktop widget', note: 'In progress' },
       tpf: { text: 'One cartoon filter in sequential, OpenMP, MPI and hybrid', note: 'Team project' },
@@ -275,7 +285,7 @@ const en: Messages = {
   },
   cases: {
     systemsRule: 'Apps and websites',
-    systemsFoot: '16 projects + 5 demos',
+    systemsFoot: '17 projects + 5 demos',
     systemsCta: 'See projects',
     photoRule: 'Amateur · events and brands',
     albums: (n) => `${n} albums`,
@@ -322,6 +332,14 @@ const en: Messages = {
         { title: 'Gym', alt: 'Gym in Streak with the week’s workouts, goal, routine and stats' },
         { title: 'Profile', alt: 'Streak profile with avatar, level, motivational quote, habit and customisation' },
       ],
+    },
+    colon: {
+      kind: 'Live data · Website',
+      lead: 'The height of the Uruguay River in Colón, today: whether it’s flooding, whether there’s beach and what the weather looks like, on one page.',
+      text: 'It takes the official readings from the Naval Prefecture and INA, compares them with the alert level and charts the last 30 days. With that it answers what everyone asks in summer: whether the beaches have sand with the river like this. It adds a satellite map of the shore and an hourly forecast.',
+      points: ['Today’s height with trend and alert level', 'A “beach day” verdict from the river and the weather', '30-day history with highs and lows', 'Each beach’s status, satellite map and hourly weather'],
+      cta: 'See the river today',
+      barHist: 'Colón Hoy · History',
     },
     voider: {
       kind: 'Web player · Music',
@@ -475,6 +493,7 @@ const pt: Messages = {
     prev: 'Novidade anterior',
     next: 'Próxima novidade',
     items: {
+      colon: { title: 'Colón Hoy', text: 'A altura do rio em Colón, se tem praia e o clima, ao vivo', note: 'Projeto novo' },
       raygal: { text: 'O vídeo do site de erva-mate que estamos fazendo', note: 'Vídeo novo' },
       calde: { text: 'Meu uso do Claude num widget 3D para a área de trabalho', note: 'Em desenvolvimento' },
       tpf: { text: 'O mesmo filtro cartoon em sequencial, OpenMP, MPI e híbrido', note: 'Projeto em equipe' },
@@ -498,7 +517,7 @@ const pt: Messages = {
   },
   cases: {
     systemsRule: 'Apps e sites',
-    systemsFoot: '16 projetos + 5 demos',
+    systemsFoot: '17 projetos + 5 demos',
     systemsCta: 'Ver projetos',
     photoRule: 'Amador · eventos e marcas',
     albums: (n) => `${n} álbuns`,
@@ -545,6 +564,14 @@ const pt: Messages = {
         { title: 'Gym', alt: 'Gym no Streak com os treinos da semana, meta, rotina e estatísticas' },
         { title: 'Perfil', alt: 'Perfil do Streak com avatar, nível, frase motivacional, hábito e personalização' },
       ],
+    },
+    colon: {
+      kind: 'Dados ao vivo · Site',
+      lead: 'A altura do rio Uruguai em Colón, hoje: se há cheia, se tem praia e como vem o clima, numa só página.',
+      text: 'Usa as leituras oficiais da Prefeitura Naval e do INA, compara com o nível de alerta e monta o histórico dos últimos 30 dias. Com isso responde o que todo mundo pergunta no verão: se as praias têm areia com o rio assim. Inclui o mapa de satélite da costa e a previsão por hora.',
+      points: ['Altura do dia com tendência e nível de alerta', 'Veredito de “dia de praia” pelo rio e pelo clima', 'Histórico de 30 dias com máximas e mínimas', 'Situação de cada praia, mapa de satélite e clima por hora'],
+      cta: 'Ver o rio hoje',
+      barHist: 'Colón Hoy · Histórico',
     },
     voider: {
       kind: 'Player web · Música',
@@ -698,6 +725,7 @@ const zh: Messages = {
     prev: '上一条动态',
     next: '下一条动态',
     items: {
+      colon: { title: 'Colón Hoy', text: '科隆的河流水位、海滩情况和天气，实时更新', note: '新项目' },
       raygal: { text: '我们正在制作的马黛茶网站的宣传视频', note: '新视频' },
       calde: { text: '把我的 Claude 用量放进桌面 3D 小组件', note: '开发中' },
       tpf: { text: '同一个卡通滤镜的串行、OpenMP、MPI 和混合版本', note: '团队项目' },
@@ -721,7 +749,7 @@ const zh: Messages = {
   },
   cases: {
     systemsRule: '应用与网站',
-    systemsFoot: '16 个项目 + 5 个演示',
+    systemsFoot: '17 个项目 + 5 个演示',
     systemsCta: '查看项目',
     photoRule: '业余 · 活动与品牌',
     albums: (n) => `${n} 个相册`,
@@ -768,6 +796,14 @@ const zh: Messages = {
         { title: '健身', alt: 'Streak 健身页，显示本周训练、目标、计划和统计' },
         { title: '个人资料', alt: 'Streak 个人资料页，显示头像、等级、励志语录、习惯和个性化设置' },
       ],
+    },
+    colon: {
+      kind: '实时数据 · 网站',
+      lead: '今天科隆的乌拉圭河水位：是否涨水、能不能去海滩、天气如何，一页看全。',
+      text: '它读取海军警务局和国家水利研究所的官方数据，与警戒水位对比，并绘制最近 30 天的变化。由此回答夏天大家最关心的问题：河水这样，海滩上还有没有沙滩。还提供海岸卫星地图和逐小时天气预报。',
+      points: ['当天水位、趋势与警戒线', '根据河水和天气判断“适不适合去海滩”', '30 天历史记录及最高、最低值', '各海滩状况、卫星地图和逐小时天气'],
+      cta: '查看今天的河流',
+      barHist: 'Colón Hoy · 历史',
     },
     voider: {
       kind: '网页播放器 · 音乐',

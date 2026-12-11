@@ -1,0 +1,21 @@
+/* Before/after portrait on the cover. Lives inside .hero-portrait, which ignores the pointer by
+   default; this turns it back on so the handle can be dragged. */
+
+.hero-portrait:has(.fx) { pointer-events: auto; }
+/* The cover's drop shadow would be cut into a box by the clip, so the photo goes without it here */
+.home-dark .hero-portrait .fx > img { filter: grayscale(1) contrast(1.12) brightness(1.04); }
+.fx { position: absolute; inset: 0; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 12%); mask-image: linear-gradient(to top, transparent, #000 12%); }
+
+.fx-handle { position: absolute; top: 4%; bottom: 10%; width: 0; pointer-events: none; }
+.fx-handle::before { position: absolute; top: 0; bottom: 0; left: -0.5px; width: 1px; background: linear-gradient(to bottom, transparent, rgb(239 228 210 / .85) 12%, rgb(239 228 210 / .85) 80%, transparent); content: ''; }
+.fx-knob { position: absolute; top: 46%; left: -21px; display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid rgb(239 228 210 / .5); border-radius: 50%; background: rgb(17 17 19 / .78); color: #efe4d2; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); box-shadow: 0 10px 24px -10px rgb(0 0 0 / .9); pointer-events: auto; cursor: ew-resize; transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease; }
+.fx-knob svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fx:active .fx-knob, .fx-knob:hover { transform: scale(1.1); background: rgb(17 17 19 / .95); }
+.fx-knob:focus-visible { outline: 2px solid #d29a2a; outline-offset: 3px; }
+
+
+@media (max-width: 760px) {
+  .fx-knob { width: 36px; height: 36px; left: -18px; }
+}

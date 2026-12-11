@@ -4,6 +4,7 @@ import { photos as allPhotos, type Photo } from './data/photos'
 import { site } from './config/site'
 import { langs, useI18n, type Messages } from './i18n'
 import { Narrator } from './components/Narrator'
+import { PortraitFx } from './components/PortraitFx'
 import { Orbit } from './components/Orbit'
 import { SplitLetters, useMagnetic, usePointerParallax, useTilt } from './motion'
 
@@ -293,6 +294,7 @@ type NewsItem = { id: keyof Messages['news']['items']; title: string; image: str
 /** An album's cover at medium size, for the featured news layout */
 const albumLarge = (id: string) => { const album = albums.find((item) => item.id === id); return album ? albumCover(album).medium : undefined }
 const news: NewsItem[] = ([
+  { id: 'colon', title: 'Colón Hoy', image: '/areas/news/colon.webp', area: 'systems', anchor: 'colon', large: '/areas/colon-home.webp' },
   { id: 'raygal', title: 'Raygal', image: '/areas/news/raygal.webp', area: 'systems', anchor: 'raygal', large: '/areas/jgc-raygal.webp' },
   { id: 'latoska', title: 'Torneo Pádel La Toska 6/11/2026', image: '/areas/news/latoska.webp', area: 'photography', anchor: 'albumes', large: albumLarge('latoska') },
   { id: 'sueltas', title: 'Fotos sueltas', image: '/areas/news/sueltas.webp', area: 'photography', anchor: 'sueltas', large: allPhotos.find((photo) => photo.id === loosePhotoIds[0])?.medium },
@@ -420,7 +422,8 @@ function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) 
         <span className="hero-last">Calderón</span>
       </h1>
       <figure className="hero-portrait">
-        <img src="/areas/portrait-yo2.webp" alt={t.hero.portraitAlt} width="1239" height="1269" fetchPriority="high" />
+        {/* The portrait is a before/after slider: the photo on the left, its ASCII version on the right */}
+        <PortraitFx src="/areas/portrait-yo2.webp" alt={t.hero.portraitAlt} ready={isReady} />
       </figure>
       <nav className="hero-lines" aria-label={t.hero.areas}>
         {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.cases.albums(albums.length)}</span></a>)}
@@ -467,6 +470,7 @@ function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) 
 
 type DemoId = keyof Messages['systems']['demos']['items']
 const systemsShowcase: { name?: string; demo?: DemoId; image: string; wip?: boolean; phone?: boolean }[] = [
+  { name: 'Colón Hoy', image: '/areas/colon-home.webp' },
   { name: 'Streak', image: '/areas/tustreak-desktop.webp' },
   { name: 'MAY', image: '/areas/may-home.webp', wip: true },
   { name: 'Voider Goat', image: '/areas/voidergoat-album.webp' },
@@ -555,7 +559,7 @@ function SystemsPage() {
   </main>
 }
 
-type ProjectId = 'streak' | 'may' | 'voider' | 'enjambre' | 'cuad' | 'cflap' | 'calde' | 'tpf' | 'stugo'
+type ProjectId = 'colon' | 'streak' | 'may' | 'voider' | 'enjambre' | 'cuad' | 'cflap' | 'calde' | 'tpf' | 'stugo'
 type ClientId = keyof Messages['systems']['clients']
 type StatusId = keyof Messages['status']
 /** One tile on the systems page. `Detail` is what opens when the tile is pressed. */
@@ -581,6 +585,7 @@ const client = (id: ClientId): BoardEntry => {
 }
 
 const board: BoardEntry[] = [
+  { ...project('colon', 'Colón Hoy', '/areas/colon-home.webp', 'live', '#5fb0e0', FeaturedColon), isNew: true },
   project('streak', 'Streak', '/areas/tustreak-home.webp', 'live', '#f2efe8', FeaturedStreak, 'phone'),
   project('may', 'MAY', '/areas/may-home.webp', 'wip', '#f7b500', FeaturedMay),
   project('voider', 'Voider Goat', '/areas/voidergoat-album.webp', 'live', '#e3170a', FeaturedVoider),
@@ -805,6 +810,33 @@ function FeaturedVoider() {
         {t.systems.voider.points.map((point) => <li key={point}>{point}</li>)}
       </ul>
       <a className="button voider-cta" data-magnetic="0.2" href="https://voidergoat-player.vercel.app/" target="_blank" rel="noreferrer">{t.systems.voider.cta} <Arrow /></a>
+    </div>
+  </article>
+}
+
+/** Colón Hoy: the site's front page and its 30-day history, with the phone version in front */
+function FeaturedColon() {
+  const { t } = useI18n()
+  return <article className="feature feature-shots feature-colon" aria-labelledby="colon-title">
+    <div className="shots-stage" data-reveal>
+      <a className="shots-window shots-window-back" href="https://colon-hoy.vercel.app/" target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true">
+        <span className="demo-browser-bar"><i /><i /><i /><span>colon-hoy.vercel.app</span></span>
+        <img src="/areas/colon-home.webp" alt="" loading="lazy" width="1280" height="800" />
+      </a>
+      <a className="shots-window shots-window-front" href="https://colon-hoy.vercel.app/#historial" target="_blank" rel="noreferrer" tabIndex={-1} aria-hidden="true">
+        <span className="demo-browser-bar"><i /><i /><i /><span>{t.systems.colon.barHist}</span></span>
+        <img src="/areas/colon-historial.webp" alt="" loading="lazy" width="1280" height="800" />
+      </a>
+    </div>
+    <div className="shots-copy" data-reveal>
+      <p className="feature-kind">{t.systems.colon.kind}</p>
+      <div className="feature-title-row"><h2 id="colon-title">Colón Hoy</h2><span className="status is-live">{t.status.live}</span></div>
+      <p className="feature-text feature-text-lead">{t.systems.colon.lead}</p>
+      <p className="feature-text">{t.systems.colon.text}</p>
+      <ul className="feature-points">
+        {t.systems.colon.points.map((point) => <li key={point}>{point}</li>)}
+      </ul>
+      <a className="button shots-cta" data-magnetic="0.2" href="https://colon-hoy.vercel.app/" target="_blank" rel="noreferrer">{t.systems.colon.cta} <Arrow /></a>
     </div>
   </article>
 }

@@ -219,6 +219,7 @@ body.is-arriving .site > main { animation: page-in .5s var(--ease-out) both; }
 .shots-cta { background: var(--tone); color: #0d0d0c; }
 .shots-cta:hover { background: #fff; color: #0d0d0c; }
 .feature-may { --tone: #f7b500; }
+.feature-colon { --tone: #5fb0e0; }
 .feature-enjambre { --tone: #f26b1d; }
 .feature-cuad { --tone: #cec8b0; }
 .feature-cflap { --tone: #9b7bff; }
