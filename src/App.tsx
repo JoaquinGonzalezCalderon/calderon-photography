@@ -4,7 +4,7 @@ import { photos as allPhotos, type Photo } from './data/photos'
 import { site } from './config/site'
 import { langs, useI18n, type Messages } from './i18n'
 import { Narrator } from './components/Narrator'
-import { PortraitFx } from './components/PortraitFx'
+import { CoverStage, type CoverWork } from './components/CoverStage'
 import { Orbit } from './components/Orbit'
 import { SplitLetters, useMagnetic, usePointerParallax, useTilt } from './motion'
 
@@ -205,7 +205,7 @@ function App() {
     <div className="site" inert={showIntro}>
       <SiteHeader current={activeArea} onNavigate={navigate} />
       {activeArea === 'home'
-        ? <HomeCover onNavigate={navigate} isReady={!showIntro} />
+        ? <HomeCover onNavigate={navigate} onOpenAlbum={openAlbum} isReady={!showIntro} />
         : activeArea === 'systems'
           ? <SystemsPage />
           : <PhotographyPage albums={albumOrder} onOpenAlbum={openAlbum} onOpenPhoto={(photos, index) => setLightbox({ photos, index })} />}
@@ -310,6 +310,23 @@ const news: NewsItem[] = ([
   { id: 'voider', title: 'Voider Goat', image: '/areas/news/voider.webp', area: 'systems', anchor: 'voider', large: '/areas/voidergoat-album.webp' },
 ] satisfies NewsItem[]).slice(0, 5)
 
+/** Goes to an area and, once the page curtain lifts, brings `anchor` into view; systems projects also open. */
+function openInArea(area: Area, anchor: string, onNavigate: (area: PortfolioArea) => void) {
+  onNavigate(area)
+  let tries = 0
+  const find = () => {
+    const target = document.getElementById(anchor)
+    if (target && window.location.pathname === pathForArea(area)) {
+      // Systems projects are tiles: bring the tile into view, then open it
+      const isTile = target.hasAttribute('data-project')
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: isTile ? 'center' : 'start' })
+      if (isTile) window.setTimeout(() => target.click(), prefersReducedMotion() ? 0 : 550)
+    }
+    else if (tries++ < 30) window.setTimeout(find, 100)
+  }
+  window.setTimeout(find, 650)
+}
+
 function NewsTicker({ onNavigate, expandable = false }: { onNavigate: (area: PortfolioArea) => void; /** Adds a button that switches between the thin rail and a large featured view */ expandable?: boolean }) {
   // Thin by default; the size someone picks is remembered on this device
   const [expanded, setExpanded] = useState(() => { try { return expandable && localStorage.getItem('calderon-news-expanded') === '1' } catch { return false } })
@@ -342,20 +359,7 @@ function NewsTicker({ onNavigate, expandable = false }: { onNavigate: (area: Por
     if (swipe.current?.moved) { event.preventDefault(); return }
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
     event.preventDefault()
-    onNavigate(item.area)
-    // Wait for the page curtain, then bring the new item into view
-    let tries = 0
-    const find = () => {
-      const target = document.getElementById(item.anchor)
-      if (target && window.location.pathname === pathForArea(item.area)) {
-        // Systems projects are tiles: bring the tile into view, then open it
-        const isTile = target.hasAttribute('data-project')
-        target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: isTile ? 'center' : 'start' })
-        if (isTile) window.setTimeout(() => target.click(), prefersReducedMotion() ? 0 : 550)
-      }
-      else if (tries++ < 30) window.setTimeout(find, 100)
-    }
-    window.setTimeout(find, 650)
+    openInArea(item.area, item.anchor, onNavigate)
   }
   const onPointerDown = (event: PointerEvent<HTMLElement>) => { swipe.current = event.pointerType === 'mouse' ? null : { x: event.clientX, y: event.clientY, moved: false } }
   const onPointerUp = (event: PointerEvent<HTMLElement>) => {
@@ -395,7 +399,32 @@ function NewsTicker({ onNavigate, expandable = false }: { onNavigate: (area: Por
   </aside>
 }
 
-function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) => void; isReady: boolean }) {
+/** A photo on the cover's wall: its album, and which picture stands for it there */
+const wallPhoto = (albumId: string, photoId: string, wide: CoverWork['wide'], tall?: CoverWork['tall']): CoverWork => {
+  const photo = allPhotos.find((item) => item.id === photoId)!
+  return { id: albumId, title: albums.find((item) => item.id === albumId)!.title, href: `/album/${albumId}`, src: photo.src, srcSet: `${photo.src} 640w, ${photo.medium} 1200w`, ratio: photo.width / photo.height, wide, tall }
+}
+const wallProject = (id: string, title: string, src: string, wide: CoverWork['wide'], tall?: CoverWork['tall'], ratio = 16 / 10): CoverWork => ({ id, title, href: `/sistemas#${id}`, src, ratio, wide, tall })
+
+/** What the cover opens with, placed by hand: a row above the surname and one below, running off the edges */
+const coverWorks: CoverWork[] = [
+  wallProject('raygal', 'Raygal', '/areas/jgc-raygal.webp', [-4, 6, 24], [-12, 3, 56], 1440 / 699),
+  wallPhoto('lossantos', 'lossantos-dscn6414', [22, -7, 12.5], [49, -3, 29]),
+  wallProject('may', 'MAY', '/areas/may-home.webp', [38, 3, 21], [4, 20, 40]),
+  wallPhoto('padel', 'padel-dsc-0210-01', [62.5, -3, 16], [51, 22, 56]),
+  wallProject('enjambre', 'Enjambre', '/areas/enjambre-drones.webp', [81.5, 5, 22]),
+  wallPhoto('desfileconcepcion', 'desfileconcepcion-dscn8472', [-3, 63, 20], [-10, 54, 52]),
+  wallProject('voider', 'Voider Goat', '/areas/voidergoat-album.webp', [19.5, 69, 20], [46, 56, 60]),
+  wallPhoto('tekomates', 'tekomates-dscn5636', [42, 64, 12], [8, 73, 30]),
+  wallProject('streak', 'Streak', '/areas/tustreak-desktop.webp', [56.5, 70, 22]),
+  wallPhoto('docentes-e', 'docentes-e-dscn7837', [81, 61, 21], [42, 76, 62]),
+]
+
+function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: PortfolioArea) => void; onOpenAlbum: (album: Album) => void; isReady: boolean }) {
+  // The narrator waits until the portrait has come up, and says hello only that first time
+  const [portraitIn, setPortraitIn] = useState(false)
+  const [hasMet, setHasMet] = useState(false)
+  useEffect(() => { if (portraitIn) setHasMet(true) }, [portraitIn])
   // While the narrator's bubble is up, the name and the photo slide left to make room for it
   const [narratorTalking, setNarratorTalking] = useState(false)
   useReveal('home')
@@ -413,24 +442,31 @@ function HomeCover({ onNavigate, isReady }: { onNavigate: (area: PortfolioArea) 
     return { album, photos: [rest[Math.floor(rest.length / 3)], rest[Math.floor((rest.length * 2) / 3)], cover].filter(Boolean) }
   })
 
+  const openWork = (work: CoverWork) => {
+    const album = work.href.startsWith('/album/') ? albums.find((item) => item.id === work.id) : undefined
+    if (album) onOpenAlbum(album)
+    else openInArea('systems', work.id, onNavigate)
+  }
+
   return <main className={`home home-dark${isReady ? ' is-ready' : ''}`}>
     <NewsTicker onNavigate={onNavigate} expandable />
-    <section ref={parallaxRef} className={`hero-card${narratorTalking ? ' is-talking' : ''}`} aria-labelledby="hero-title">
+    <CoverStage ready={isReady} works={coverWorks} onOpen={openWork} onArrive={setPortraitIn}>
+    <section ref={parallaxRef} className={`hero-card${portraitIn && narratorTalking ? ' is-talking' : ''}`} aria-labelledby="hero-title">
       <p className="hero-strip"><span>Joaquín Gonzalez Calderón</span><a href={site.instagramUrl} target="_blank" rel="noreferrer">@joaquinncalderon</a></p>
       <h1 className="hero-name" id="hero-title" aria-label="Joaquín Gonzalez Calderón">
         <span className="hero-first">Joaquín Gonzalez </span>
         <span className="hero-last">Calderón</span>
       </h1>
       <figure className="hero-portrait">
-        {/* The portrait is a before/after slider: the photo on the left, its ASCII version on the right */}
-        <PortraitFx src="/areas/portrait-yo2.webp" alt={t.hero.portraitAlt} ready={isReady} />
+        <img src="/areas/portrait-yo2.webp" alt={t.hero.portraitAlt} width="1239" height="1269" />
       </figure>
       <nav className="hero-lines" aria-label={t.hero.areas}>
         {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.cases.albums(albums.length)}</span></a>)}
       </nav>
       <p className="hero-lead">{t.hero.lead[0]}<br />{t.hero.lead[1]}</p>
-      <Narrator isReady={isReady} onSpeechChange={setNarratorTalking} />
+      <Narrator isReady={isReady && hasMet} onSpeechChange={setNarratorTalking} />
     </section>
+    </CoverStage>
 
     <div className="case-grid" id="areas">
       <a className="case-card case-systems" data-tilt href={pathForArea('systems')} onClick={go('systems')} data-reveal>

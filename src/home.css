@@ -384,16 +384,6 @@ a.case-card:hover { box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7); }
 .halftone-field:has(canvas) { background: none; }
 .halftone-field canvas { display: block; width: 100%; height: 100%; }
 
-/* "?portada=ascii": the same cover; the photo and its live ASCII print take turns. Going to ASCII, the photo is cut
-   away from the top at the speed the glyphs assemble (about 1.3s); coming back, it rises over them from the bottom. */
-.hero-portrait-ascii { pointer-events: auto; }
-.hero-ascii { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(to top, transparent, #000 12%); mask-image: linear-gradient(to top, transparent, #000 12%); transition: opacity .6s 1.1s ease; }
-.hero-portrait-ascii:not(.is-ascii) .hero-ascii { opacity: 0; }
-.hero-portrait-ascii.is-ascii .hero-ascii { transition-delay: 0s; transition-duration: .2s; }
-.hero-portrait-ascii img { position: relative; z-index: 1; clip-path: inset(0 0 0 0); transition: clip-path 1.35s linear; }
-.hero-portrait-ascii.is-ascii img { clip-path: inset(100% 0 0 0); }
-.hero-portrait-ascii:not(.is-ascii) img { transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
-
 /* While the narrator talks, the cover rearranges itself so the bubble has its own corner and nothing is left empty:
    the photo moves to the left third, the masthead shrinks into the right half at the top (anchored to its right end),
    the area links move under it, and the bubble sits below them. When the bubble goes, everything slides back.
