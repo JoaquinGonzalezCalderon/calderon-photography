@@ -31,6 +31,17 @@ const between = (t: number, from: number, to: number) => ease(clamp((t - from) /
 /** From here on the portrait counts as arrived */
 const ARRIVED = 0.6
 
+/** The portrait, held back until it has fully loaded: on a slow connection it would otherwise come up cut in half. */
+export function CoverPortrait({ alt }: { alt: string }) {
+  const [loaded, setLoaded] = useState(false)
+  // A cached picture may be done before React listens for its load event
+  const ref = (img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth) setLoaded(true) }
+  return <picture>
+    <source srcSet="/areas/portrait-yo2.avif" type="image/avif" />
+    <img ref={ref} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-yo2.webp" alt={alt} width="1239" height="1269" fetchPriority="high" onLoad={() => setLoaded(true)} />
+  </picture>
+}
+
 export function CoverStage({ ready, works, onOpen, onArrive, children }: {
   ready: boolean
   works: CoverWork[]

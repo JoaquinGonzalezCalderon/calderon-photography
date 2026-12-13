@@ -46,7 +46,9 @@
 
 .home .cover-pin .hero-portrait { translate: calc(var(--px, 0) * 16px) calc((1 - var(--rise)) * 112cqh + var(--py, 0) * 8px); }
 /* .is-ready twice over: home.css fades the photo out on scroll, which here is when it arrives */
-.home.is-ready .cover-stage .cover-pin .hero-portrait img { filter: grayscale(1) contrast(1.12) brightness(1.04); opacity: 1; transform: none; animation: none; }
+.home .cover-stage .cover-pin .hero-portrait picture { display: contents; }
+.home.is-ready .cover-stage .cover-pin .hero-portrait img { filter: grayscale(1) contrast(1.12) brightness(1.04); opacity: 0; transform: translateY(60px); transition: opacity .5s ease, transform .9s var(--ease-out); animation: none; }
+.home.is-ready .cover-stage .cover-pin .hero-portrait img.is-loaded { opacity: 1; transform: none; }
 
 @container (min-aspect-ratio: 6 / 5) { .home .cover-pin .hero-card.is-talking .hero-portrait { transform: translateX(-31cqw); } }
 

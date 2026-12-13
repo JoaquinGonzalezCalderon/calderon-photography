@@ -4,7 +4,7 @@ import { photos as allPhotos, type Photo } from './data/photos'
 import { site } from './config/site'
 import { langs, useI18n, type Messages } from './i18n'
 import { Narrator } from './components/Narrator'
-import { CoverStage, type CoverWork } from './components/CoverStage'
+import { CoverPortrait, CoverStage, type CoverWork } from './components/CoverStage'
 import { Orbit } from './components/Orbit'
 import { SplitLetters, useMagnetic, usePointerParallax, useTilt } from './motion'
 
@@ -458,7 +458,7 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
         <span className="hero-last">Calderón</span>
       </h1>
       <figure className="hero-portrait">
-        <img src="/areas/portrait-yo2.webp" alt={t.hero.portraitAlt} width="1239" height="1269" />
+        <CoverPortrait alt={t.hero.portraitAlt} />
       </figure>
       <nav className="hero-lines" aria-label={t.hero.areas}>
         {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.cases.albums(albums.length)}</span></a>)}
