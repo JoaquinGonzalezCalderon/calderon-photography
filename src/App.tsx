@@ -201,7 +201,7 @@ function App() {
 
   return <>
     {showIntro && <IntroSplash />}
-    <div className="curtain" aria-hidden="true"><img src="/logo/calderon_logo.svg" alt="" /></div>
+    <div className="curtain" aria-hidden="true"><img src="/logo/calderon_logo.svg" fetchPriority="high" alt="" /></div>
     <div className="site" inert={showIntro}>
       <SiteHeader current={activeArea} onNavigate={navigate} />
       {activeArea === 'home'
@@ -224,7 +224,7 @@ function SiteHeader({ current, onNavigate }: { current: PortfolioArea; onNavigat
     onNavigate(area)
   }
   return <header className="site-header">
-    <a className="site-logo" href="/" onClick={go('home')} aria-label={t.nav.home}><img src="/logo/calderon_logo.svg" alt="" width="2172" height="724" /></a>
+    <a className="site-logo" href="/" onClick={go('home')} aria-label={t.nav.home}><img src="/logo/calderon_logo.svg" fetchPriority="high" alt="" width="2172" height="724" /></a>
     <nav className="site-nav" aria-label={t.nav.sections}>
       {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)} aria-current={current === area ? 'page' : undefined}>{t.areas[area]}</a>)}
       <a className="site-nav-contact" href="#contacto" data-magnetic="0.25">{t.nav.contact}</a>
@@ -327,7 +327,7 @@ function openInArea(area: Area, anchor: string, onNavigate: (area: PortfolioArea
   window.setTimeout(find, 650)
 }
 
-function NewsTicker({ onNavigate, expandable = false }: { onNavigate: (area: PortfolioArea) => void; /** Adds a button that switches between the thin rail and a large featured view */ expandable?: boolean }) {
+function NewsTicker({ onNavigate, expandable = false, warm = true }: { /** Whether the other thumbnails may download yet */ warm?: boolean; onNavigate: (area: PortfolioArea) => void; /** Adds a button that switches between the thin rail and a large featured view */ expandable?: boolean }) {
   // Thin by default; the size someone picks is remembered on this device
   const [expanded, setExpanded] = useState(() => { try { return expandable && localStorage.getItem('calderon-news-expanded') === '1' } catch { return false } })
   const toggleSize = () => setExpanded((value) => {
@@ -342,7 +342,7 @@ function NewsTicker({ onNavigate, expandable = false }: { onNavigate: (area: Por
   const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null)
   const { t } = useI18n()
   // Warm the thumbnails so a slide never lands on an empty frame
-  useEffect(() => { news.forEach((entry) => { new Image().src = entry.large ?? entry.image }) }, [])
+  useEffect(() => { if (warm) news.forEach((entry) => { new Image().src = entry.large ?? entry.image }) }, [warm])
   const { index, from, dir } = slide
   const item = news[index]
   const goTo = (next: number, direction: 1 | -1) => {
@@ -420,11 +420,17 @@ const coverWorks: CoverWork[] = [
   wallPhoto('docentes-e', 'docentes-e-dscn7837', [81, 61, 21], [42, 76, 62]),
 ]
 
+/** The home's pictures download in the order they are seen: the wall, then the portrait, then everything else. */
+type HomeLoad = 'works' | 'portrait' | 'rest'
+
 function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: PortfolioArea) => void; onOpenAlbum: (album: Album) => void; isReady: boolean }) {
   // The narrator waits until the portrait has come up, and says hello only that first time
   const [portraitIn, setPortraitIn] = useState(false)
   const [hasMet, setHasMet] = useState(false)
   useEffect(() => { if (portraitIn) setHasMet(true) }, [portraitIn])
+  const [load, setLoad] = useState<HomeLoad>('works')
+  // Someone who scrolls fast doesn't have to wait for the order
+  const loadRest = load === 'rest' || hasMet
   // While the narrator's bubble is up, the name and the photo slide left to make room for it
   const [narratorTalking, setNarratorTalking] = useState(false)
   useReveal('home')
@@ -449,8 +455,8 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
   }
 
   return <main className={`home home-dark${isReady ? ' is-ready' : ''}`}>
-    <NewsTicker onNavigate={onNavigate} expandable />
-    <CoverStage ready={isReady} works={coverWorks} onOpen={openWork} onArrive={setPortraitIn}>
+    <NewsTicker onNavigate={onNavigate} expandable warm={loadRest} />
+    <CoverStage ready={isReady} works={coverWorks} onOpen={openWork} onArrive={setPortraitIn} onWorksLoaded={() => setLoad((step) => step === 'works' ? 'portrait' : step)}>
     <section ref={parallaxRef} className={`hero-card${portraitIn && narratorTalking ? ' is-talking' : ''}`} aria-labelledby="hero-title">
       <p className="hero-strip"><span>Joaquín Gonzalez Calderón</span><a href={site.instagramUrl} target="_blank" rel="noreferrer">@joaquinncalderon</a></p>
       <h1 className="hero-name" id="hero-title" aria-label="Joaquín Gonzalez Calderón">
@@ -458,13 +464,13 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
         <span className="hero-last">Calderón</span>
       </h1>
       <figure className="hero-portrait">
-        <CoverPortrait alt={t.hero.portraitAlt} />
+        {load !== 'works' && <CoverPortrait alt={t.hero.portraitAlt} onSettled={() => setLoad('rest')} />}
       </figure>
       <nav className="hero-lines" aria-label={t.hero.areas}>
         {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.cases.albums(albums.length)}</span></a>)}
       </nav>
       <p className="hero-lead">{t.hero.lead[0]}<br />{t.hero.lead[1]}</p>
-      <Narrator isReady={isReady && hasMet} onSpeechChange={setNarratorTalking} />
+      <Narrator isReady={isReady && hasMet} loadFrames={loadRest} onSpeechChange={setNarratorTalking} />
     </section>
     </CoverStage>
 
@@ -472,7 +478,7 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
       <a className="case-card case-systems" data-tilt href={pathForArea('systems')} onClick={go('systems')} data-reveal>
         <h2 className="case-title">{t.areas.systems}</h2>
         <p className="case-rule"><span>{t.cases.systemsRule}</span></p>
-        <SystemsRotator />
+        <SystemsRotator load={loadRest} />
         <span className="case-foot"><span>{t.cases.systemsFoot}</span><span className="case-cta">{t.cases.systemsCta} <Arrow /></span></span>
       </a>
 
@@ -481,7 +487,7 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
         <p className="case-rule"><span>{t.cases.photoRule}</span></p>
         <span className="case-thumbs case-thumbs-stacks">
           {photoStacks.map(({ album, photos }) => <span className="case-stack" key={album.id}>
-            {photos.map((photo) => <img key={photo.id} src={photo.src} srcSet={`${photo.src} 640w, ${photo.medium} 1200w`} sizes="(max-width: 760px) 30vw, 180px" alt="" loading="lazy" />)}
+            {loadRest && photos.map((photo) => <img key={photo.id} src={photo.src} srcSet={`${photo.src} 640w, ${photo.medium} 1200w`} sizes="(max-width: 760px) 30vw, 180px" alt="" loading="lazy" />)}
           </span>)}
         </span>
         <span className="case-foot"><span>{t.cases.albums(albums.length)}</span><span className="case-cta">{t.cases.photoCta} <Arrow /></span></span>
@@ -531,7 +537,7 @@ const systemsShowcase: { name?: string; demo?: DemoId; image: string; wip?: bool
 ]
 
 /** Cycles through every systems project, one in front and its neighbours tilted to the sides. */
-function SystemsRotator() {
+function SystemsRotator({ load }: { load: boolean }) {
   const [active, setActive] = useState(0)
   const ref = useRef<HTMLSpanElement>(null)
   const { t } = useI18n()
@@ -560,7 +566,7 @@ function SystemsRotator() {
   }, [count])
   return <span className="rotator" ref={ref}>
     <span className="rotator-stage">
-      {systemsShowcase.map((project, index) => {
+      {load && systemsShowcase.map((project, index) => {
         const offset = (index - active + count) % count
         const slot = offset === 0 ? 'center' : offset === 1 ? 'right' : offset === count - 1 ? 'left' : offset === 2 ? 'next' : 'away'
         return <img key={project.image} className={`rotator-item is-${slot}${project.phone ? ' is-phone' : ''}`} src={project.image} alt="" loading="lazy" />
@@ -1335,7 +1341,7 @@ function PhotoLightbox({ photo, index, total, onClose, onMove }: { photo: Photo;
 }
 
 function IntroSplash() {
-  return <div className="intro" aria-hidden="true"><img src="/logo/calderon_logo.svg" alt="" /></div>
+  return <div className="intro" aria-hidden="true"><img src="/logo/calderon_logo.svg" fetchPriority="high" alt="" /></div>
 }
 
 export { App }

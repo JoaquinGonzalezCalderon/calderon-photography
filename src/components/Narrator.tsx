@@ -13,7 +13,7 @@ const pauses: Record<string, number> = { ',': 220, '.': 320, '?': 320, '!': 320,
  * Cartoon narrator: types its lines with lip-sync, blinks, breathes, looks toward
  * the pointer and answers when tapped. Sprites are stacked and switched by `data-frame`.
  */
-export function Narrator({ isReady, onSpeechChange }: { isReady: boolean; /** Told when the speech bubble shows or hides, so the cover can make room for it */ onSpeechChange?: (visible: boolean) => void }) {
+export function Narrator({ isReady, loadFrames = true, onSpeechChange }: { isReady: boolean; /** Whether its drawings may download yet */ loadFrames?: boolean; /** Told when the speech bubble shows or hides, so the cover can make room for it */ onSpeechChange?: (visible: boolean) => void }) {
   const [isVisible, setIsVisible] = useState(false)
   const [frame, setFrame] = useState<Frame>('idle')
   const [look, setLook] = useState<Look>('center')
@@ -169,6 +169,7 @@ export function Narrator({ isReady, onSpeechChange }: { isReady: boolean; /** To
     >
       <span className={`narrator-hop${hop ? ' is-hopping' : ''}`} key={hop}>
         <span className="narrator-body">
+          {loadFrames && <>
           <img className="f-idle" src="/areas/joaquin-cartoon-idle.webp" alt="" draggable={false} />
           <img className="f-open" src="/areas/joaquin-cartoon-speaking.webp" alt="" draggable={false} />
           <img className="f-blink" src="/areas/joaquin-blink.webp" alt="" draggable={false} />
@@ -180,6 +181,7 @@ export function Narrator({ isReady, onSpeechChange }: { isReady: boolean; /** To
           <img className="f-up-right" src="/areas/joaquin-glance-up-right.webp" alt="" draggable={false} />
           <img className="f-down-left" src="/areas/joaquin-glance-down-left.webp" alt="" draggable={false} />
           <img className="f-down-right" src="/areas/joaquin-glance-down-right.webp" alt="" draggable={false} />
+          </>}
         </span>
       </span>
       <span className="narrator-shadow" aria-hidden="true" />

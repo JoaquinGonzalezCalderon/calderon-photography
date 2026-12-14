@@ -31,27 +31,72 @@ const between = (t: number, from: number, to: number) => ease(clamp((t - from) /
 /** From here on the portrait counts as arrived */
 const ARRIVED = 0.6
 
+/** Whether an image has settled: fully loaded, or failed. Also catches cached ones that finish before React listens. */
+function useSettled(onSettled?: () => void) {
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading')
+  const ref = useRef<HTMLImageElement>(null)
+  useEffect(() => { if (ref.current?.complete && ref.current.naturalWidth) setState('loaded') }, [])
+  useEffect(() => { if (state !== 'loading') onSettled?.() }, [state])
+  return { loaded: state === 'loaded', img: { ref, onLoad: () => setState('loaded'), onError: () => setState('failed') } }
+}
+
 /** The portrait, held back until it has fully loaded: on a slow connection it would otherwise come up cut in half. */
-export function CoverPortrait({ alt }: { alt: string }) {
-  const [loaded, setLoaded] = useState(false)
-  // A cached picture may be done before React listens for its load event
-  const ref = (img: HTMLImageElement | null) => { if (img?.complete && img.naturalWidth) setLoaded(true) }
+export function CoverPortrait({ alt, onSettled }: { alt: string; onSettled: () => void }) {
+  const { loaded, img } = useSettled(onSettled)
   return <picture>
     <source srcSet="/areas/portrait-yo2.avif" type="image/avif" />
-    <img ref={ref} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-yo2.webp" alt={alt} width="1239" height="1269" fetchPriority="high" onLoad={() => setLoaded(true)} />
+    <img {...img} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-yo2.webp" alt={alt} width="1239" height="1269" fetchPriority="high" />
   </picture>
 }
 
-export function CoverStage({ ready, works, onOpen, onArrive, children }: {
+/** One piece of the wall. It comes in when its picture is ready, so a slow connection never shows empty boxes. */
+function WorkPiece({ work, index, onOpen, onSettled }: { work: CoverWork; index: number; onOpen: (event: MouseEvent<HTMLAnchorElement>) => void; onSettled: () => void }) {
+  const { loaded, img } = useSettled(onSettled)
+  const [x, y, w] = work.wide
+  const [tx, ty, tw] = work.tall ?? [0, 0, 0]
+  return <li className={loaded ? 'is-loaded' : undefined} style={{ '--x': x, '--y': y, '--w': w, '--tx': tx, '--ty': ty, '--tw': tw, '--ratio': work.ratio, '--i': index } as CSSProperties}>
+    <a href={work.href} onClick={onOpen}>
+      {/* Phones declare a little less than the real width: the small file is plenty there and a quarter of the weight */}
+      <img {...img} src={work.src} srcSet={work.srcSet} sizes={`(max-width: 760px) ${Math.round(tw * 0.8)}vw, ${w}vw`} alt={work.title} fetchPriority="high" draggable={false} />
+      <span aria-hidden="true">{work.title}</span>
+    </a>
+  </li>
+}
+
+/** Follows a media query */
+function useMedia(query: string) {
+  const [matches, setMatches] = useState(() => window.matchMedia(query).matches)
+  useEffect(() => {
+    const media = window.matchMedia(query)
+    const update = () => setMatches(media.matches)
+    media.addEventListener('change', update)
+    return () => media.removeEventListener('change', update)
+  }, [query])
+  return matches
+}
+
+export function CoverStage({ ready, works, onOpen, onArrive, onWorksLoaded, children }: {
   ready: boolean
   works: CoverWork[]
   onOpen: (work: CoverWork) => void
   /** Told when the portrait has arrived, and when it leaves again on the way back up */
   onArrive: (arrived: boolean) => void
+  /** The wall is complete, or the visitor is already scrolling past it: whatever comes next may start loading */
+  onWorksLoaded: () => void
   children: ReactNode
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
   const [arrived, setArrived] = useState(false)
+  // Only what this screen shows gets downloaded: phones have fewer pieces, and without motion there is no wall
+  const isPhone = useMedia('(max-width: 760px)')
+  const isStill = useMedia('(prefers-reduced-motion: reduce)')
+  const shown = isStill ? [] : isPhone ? works.filter((work) => work.tall) : works
+  const settled = useRef(new Set<string>())
+  const [moving, setMoving] = useState(false)
+  const [settledCount, setSettledCount] = useState(0)
+  const settle = (id: string) => { settled.current.add(id); setSettledCount(settled.current.size) }
+  const worksLoaded = moving || shown.every((work) => settled.current.has(work.id))
+  useEffect(() => { if (worksLoaded) onWorksLoaded() }, [worksLoaded, settledCount])
 
   useEffect(() => { onArrive(arrived) }, [arrived, onArrive])
 
@@ -73,6 +118,7 @@ export function CoverStage({ ready, works, onOpen, onArrive, children }: {
       stage.style.setProperty('--lift', between(t, 0.04, 0.56).toFixed(4))
       stage.style.setProperty('--rise', between(t, -0.06, 0.64).toFixed(4))
       setArrived(t > ARRIVED)
+      if (t > 0) setMoving(true)
     }
     const tick = () => {
       frame = 0
@@ -100,16 +146,7 @@ export function CoverStage({ ready, works, onOpen, onArrive, children }: {
   return <div className={`cover-stage${ready ? ' is-ready' : ''}${arrived ? ' is-arrived' : ''}`} ref={stageRef}>
     <div className="cover-pin">
       <ul className="cover-works" inert={arrived}>
-        {works.map((work, index) => {
-          const [x, y, w] = work.wide
-          const [tx, ty, tw] = work.tall ?? [0, 0, 0]
-          return <li key={work.id} className={work.tall ? undefined : 'is-wide-only'} style={{ '--x': x, '--y': y, '--w': w, '--tx': tx, '--ty': ty, '--tw': tw, '--ratio': work.ratio, '--i': index } as CSSProperties}>
-            <a href={work.href} onClick={open(work)}>
-              <img src={work.src} srcSet={work.srcSet} sizes={`(max-width: 760px) ${tw || 1}vw, ${w}vw`} alt="" draggable={false} />
-              <span>{work.title}</span>
-            </a>
-          </li>
-        })}
+        {shown.map((work, index) => <WorkPiece key={work.id} work={work} index={index} onOpen={open(work)} onSettled={() => settle(work.id)} />)}
       </ul>
       {children}
     </div>
