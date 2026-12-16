@@ -1,34 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
+import { useCharacterPuppet } from './useCharacterPuppet'
 
-type Look = 'center' | 'left' | 'right' | 'up' | 'down' | 'up-left' | 'up-right' | 'down-left' | 'down-right'
-// Eight compass sectors starting at "right" and going clockwise (screen y grows downward)
-const sectors: Look[] = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right']
-type Frame = 'idle' | 'open' | 'blink' | Exclude<Look, 'center'>
-
-const vowels = /[aeiouáéíóúAEIOUÁÉÍÓÚ]/
 const pauses: Record<string, number> = { ',': 220, '.': 320, '?': 320, '!': 320, '¿': 0, '¡': 0 }
 
 /**
- * Cartoon narrator: types its lines with lip-sync, blinks, breathes, looks toward
- * the pointer and answers when tapped. Sprites are stacked and switched by `data-frame`.
+ * Cartoon narrator: types its lines with lip-sync and answers when tapped. How its face moves is in
+ * useCharacterPuppet.ts; without WebGL 2 or with reduced motion there is only its still drawing.
  */
 export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /** Whether its drawings may download yet */ loadFrames?: boolean; }) {
   const [isVisible, setIsVisible] = useState(false)
-  const [frame, setFrame] = useState<Frame>('idle')
-  const [look, setLook] = useState<Look>('center')
   const [text, setText] = useState('')
   const [isSpeechVisible, setIsSpeechVisible] = useState(false)
   const [isTalking, setIsTalking] = useState(false)
-  const [hop, setHop] = useState(0)
   const [spoken, setSpoken] = useState('')
-  const characterRef = useRef<HTMLButtonElement>(null)
   const timers = useRef<number[]>([])
   const talking = useRef(false)
   const extraIndex = useRef(0)
   const reduce = useRef(false)
   const { t } = useI18n()
   const { intro, extras } = t.narrator
+  const { body, canvas, live, pronounce, hop } = useCharacterPuppet(loadFrames, talking)
 
   const later = (fn: () => void, ms: number) => { timers.current.push(window.setTimeout(fn, ms)) }
   const clearTalk = () => { timers.current.forEach((id) => window.clearTimeout(id)); timers.current = [] }
@@ -42,7 +34,6 @@ export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /**
     setText('')
     if (reduce.current) {
       setText(line)
-      setFrame('idle')
       talking.current = false
       setIsTalking(false)
       if (index + 1 < lines.length) later(() => say(lines, index + 1), 1600)
@@ -53,10 +44,10 @@ export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /**
       position += 1
       const char = line[position - 1]
       setText(line.slice(0, position))
-      setFrame(vowels.test(char) ? 'open' : 'idle')
+      pronounce(char)
       if (position >= line.length) {
         later(() => {
-          setFrame('idle')
+          pronounce('')
           talking.current = false
           setIsTalking(false)
           if (index + 1 < lines.length) later(() => say(lines, index + 1), 900)
@@ -64,7 +55,7 @@ export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /**
         return
       }
       const pause = pauses[char] ?? 0
-      if (pause) later(() => setFrame('idle'), 40)
+      if (pause) later(() => pronounce(''), 40)
       later(step, 32 + pause)
     }
     later(step, 700)
@@ -89,67 +80,14 @@ export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /**
     say([intro[intro.length - 1]])
   }, [t])
 
-  // Blinking while idle
-  useEffect(() => {
-    if (!isVisible || reduce.current) return
-    let timer = 0
-    const blink = (double = false) => {
-      if (!talking.current) {
-        setFrame((current) => (current === 'idle' ? 'blink' : current))
-        window.setTimeout(() => setFrame((current) => (current === 'blink' ? 'idle' : current)), 120)
-        if (double) window.setTimeout(() => blink(false), 260)
-      }
-    }
-    const schedule = () => {
-      timer = window.setTimeout(() => { blink(Math.random() < 0.25); schedule() }, 2200 + Math.random() * 3200)
-    }
-    schedule()
-    return () => window.clearTimeout(timer)
-  }, [isVisible])
-
-  // Look toward the pointer (fine pointers) or glance around on touch screens
-  useEffect(() => {
-    if (!isVisible || reduce.current) return
-    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-    if (fine) {
-      let frameId = 0
-      const onMove = (event: PointerEvent) => {
-        cancelAnimationFrame(frameId)
-        frameId = requestAnimationFrame(() => {
-          const box = characterRef.current?.getBoundingClientRect()
-          if (!box) return
-          const dx = event.clientX - (box.left + box.width / 2)
-          const dy = event.clientY - (box.top + box.height / 2)
-          const near = Math.hypot(dx, dy) < 1100
-          if (!near || Math.hypot(dx, dy) < 80) setLook('center')
-          else setLook(sectors[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8])
-        })
-      }
-      window.addEventListener('pointermove', onMove)
-      return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(frameId) }
-    }
-    let glance = 0
-    let back = 0
-    const schedule = () => {
-      glance = window.setTimeout(() => {
-        if (!talking.current) setLook(sectors[Math.floor(Math.random() * sectors.length)])
-        back = window.setTimeout(() => { setLook('center'); schedule() }, 1100)
-      }, 2600 + Math.random() * 2600)
-    }
-    schedule()
-    return () => { window.clearTimeout(glance); window.clearTimeout(back) }
-  }, [isVisible])
-
   const poke = () => {
     if (!isVisible) return
-    setHop((value) => value + 1)
+    hop()
     clearTalk()
     const line = extras[extraIndex.current % extras.length]
     extraIndex.current += 1
     say([line])
   }
-
-  const shown: Frame = isTalking ? (frame === 'open' ? 'open' : 'idle') : frame === 'blink' ? 'blink' : look !== 'center' ? look : 'idle'
 
   return <aside className="narrator" aria-label={t.narrator.aria}>
     <p className="sr-only" aria-live="polite">{spoken}</p>
@@ -158,29 +96,16 @@ export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /**
       <span className="narrator-text">{text === '' ? <span className="narrator-dots"><i /><i /><i /></span> : text}{isTalking && text !== '' && <span className="narrator-caret" />}</span>
     </p>
     <button
-      ref={characterRef}
       type="button"
-      className={`narrator-character${isVisible ? ' is-visible' : ''}${isTalking ? ' is-talking' : ''} look-${isTalking ? 'center' : look}`}
-      data-frame={shown}
+      className={`narrator-character${isVisible ? ' is-visible' : ''}`}
       onClick={poke}
       aria-label={t.narrator.button}
       tabIndex={isVisible ? 0 : -1}
     >
-      <span className={`narrator-hop${hop ? ' is-hopping' : ''}`} key={hop}>
-        <span className="narrator-body">
-          {loadFrames && <>
-          <img className="f-idle" src="/areas/joaquin-bigote-idle.webp" alt="" draggable={false} />
-          <img className="f-open" src="/areas/joaquin-bigote-speaking.webp" alt="" draggable={false} />
-          <img className="f-blink" src="/areas/joaquin-bigote-blink.webp" alt="" draggable={false} />
-          <img className="f-left" src="/areas/joaquin-bigote-glance-left.webp" alt="" draggable={false} />
-          <img className="f-right" src="/areas/joaquin-bigote-glance-right.webp" alt="" draggable={false} />
-          <img className="f-up" src="/areas/joaquin-bigote-glance-up.webp" alt="" draggable={false} />
-          <img className="f-down" src="/areas/joaquin-bigote-glance-down.webp" alt="" draggable={false} />
-          <img className="f-up-left" src="/areas/joaquin-bigote-glance-up-left.webp" alt="" draggable={false} />
-          <img className="f-up-right" src="/areas/joaquin-bigote-glance-up-right.webp" alt="" draggable={false} />
-          <img className="f-down-left" src="/areas/joaquin-bigote-glance-down-left.webp" alt="" draggable={false} />
-          <img className="f-down-right" src="/areas/joaquin-bigote-glance-down-right.webp" alt="" draggable={false} />
-          </>}
+      <span className="narrator-hop">
+        <span className={`narrator-body${live ? ' is-live' : ''}`} ref={body}>
+          {loadFrames && <img src="/areas/joaquin-bigote-idle.webp" alt="" draggable={false} />}
+          <canvas ref={canvas} aria-hidden="true" />
         </span>
       </span>
       <span className="narrator-shadow" aria-hidden="true" />

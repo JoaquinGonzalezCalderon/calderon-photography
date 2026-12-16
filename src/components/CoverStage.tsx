@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
+import { useHeadPuppet } from './useHeadPuppet'
 import './cover-stage.css'
 
 /*
@@ -41,13 +42,19 @@ function useSettled(onSettled?: () => void) {
   return { loaded: state === 'loaded', img: { ref, onLoad: () => setState('loaded'), onError: () => setState('failed') } }
 }
 
-/** The portrait, held back until it has fully loaded: on a slow connection it would otherwise come up cut in half. */
-export function CoverPortrait({ alt, onSettled }: { alt: string; onSettled: () => void }) {
+/** The portrait, held back until it has fully loaded: on a slow connection it would otherwise come up cut in half.
+    Once it is there the canvas takes over and the photo comes alive (see useHeadPuppet.ts). */
+export function CoverPortrait({ alt, caption, onSettled }: { alt: string; caption: string; onSettled: () => void }) {
   const { loaded, img } = useSettled(onSettled)
-  return <picture>
-    <source srcSet="/areas/portrait-head.avif" type="image/avif" />
-    <img {...img} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-head.webp" alt={alt} width="600" height="810" fetchPriority="high" />
-  </picture>
+  const { figure, canvas, live } = useHeadPuppet(loaded)
+  return <figure className={live ? 'is-live' : undefined} ref={figure}>
+    <picture>
+      <source srcSet="/areas/portrait-head.avif" type="image/avif" />
+      <img {...img} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-head.webp" alt={alt} width="600" height="810" fetchPriority="high" />
+    </picture>
+    <canvas ref={canvas} aria-hidden="true" />
+    <figcaption>{caption}</figcaption>
+  </figure>
 }
 
 /** One piece of the wall. It comes in when its picture is ready, so a slow connection never shows empty boxes. */

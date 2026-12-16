@@ -463,10 +463,9 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
         <span className="hero-first">Joaquín Gonzalez </span>
         <span className="hero-last">Calderón</span>
       </h1>
-      <figure className="hero-portrait">
-        {load !== 'works' && <CoverPortrait alt={t.hero.portraitAlt} onSettled={() => setLoad('rest')} />}
-        <figcaption>{t.hero.about}</figcaption>
-      </figure>
+      <div className="hero-portrait">
+        {load !== 'works' && <CoverPortrait alt={t.hero.portraitAlt} caption={t.hero.about} onSettled={() => setLoad('rest')} />}
+      </div>
       <div className="hero-about">
       <dl className="hero-facts">
         {t.hero.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}

@@ -51,12 +51,17 @@
   scale: calc(.12 + var(--rise) * 1.02); opacity: calc(var(--rise) * 9 - .25); translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 8px); will-change: scale;
 }
 .home .cover-stage .cover-pin .hero-portrait picture { display: contents; }
+/* The cartoon: the canvas covers the photo plus some room around it for the swings (48 of its 600 x 810 pixels) */
+.hero-portrait figure { position: absolute; inset: 0; margin: 0; transform-origin: 50% 86%; will-change: transform; }
+.hero-portrait canvas { position: absolute; top: calc(-48 / 810 * 100%); left: calc(-48 / 600 * 100%); width: calc(696 / 600 * 100%); height: calc(906 / 810 * 100%); visibility: hidden; }
+.hero-portrait .is-live canvas { visibility: visible; }
 /* .is-ready twice over: home.css fades the photo out on scroll, which here is when it arrives. It is already a print,
    so it takes no filter, and it keeps its chin, so no mask either. */
 .home.is-ready .cover-stage .cover-pin .hero-portrait img { filter: none; -webkit-mask-image: none; mask-image: none; opacity: 0; transform: none; transition: opacity .5s ease; animation: none; }
 .home.is-ready .cover-stage .cover-pin .hero-portrait img.is-loaded { opacity: 1; }
+.home.is-ready .cover-stage .cover-pin .hero-portrait .is-live img { opacity: 0; transition: none; }
 /* The caption across the forehead; live text, so it changes with the language */
-.hero-portrait figcaption { position: absolute; top: 23.2%; left: 46%; color: #fff; font-family: var(--sans); font-size: calc(var(--fh) * .077); font-weight: 600; letter-spacing: -.01em; line-height: 1; text-transform: uppercase; text-shadow: 0 0 .5em rgb(0 0 0 / .5); white-space: nowrap; transform: translate(-50%, -50%); opacity: 0; transition: opacity .4s ease; }
+.hero-portrait figcaption { position: absolute; top: 23.2%; left: 46%; color: #fff; font-family: var(--sans); font-size: calc(var(--fh) * .077); font-weight: 600; letter-spacing: -.01em; line-height: 1; text-transform: uppercase; text-shadow: 0 0 .5em rgb(0 0 0 / .5); white-space: nowrap; transform: translate(calc(-50% + var(--ride, 0) * var(--fh) / 810), calc(-50% + var(--ride-y, 0) * var(--fh) / 810)); opacity: 0; transition: opacity .4s ease; }
 .hero-portrait:has(.is-loaded) figcaption { opacity: 1; }
 
 /* ---------- Second beat: about me ---------- */
@@ -70,8 +75,9 @@
 .hero-facts div { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); align-items: baseline; gap: 14px; padding: clamp(6px, 1.15cqh, 11px) 0; border-top: 1px solid rgb(239 228 210 / .1); font-size: clamp(14px, 1.15cqw, 17px); }
 .hero-facts dt { color: rgb(239 228 210 / .6); font-family: var(--mono); font-size: 12px; }
 .hero-facts dd { margin: 0; color: #efe4d2; font-weight: 500; line-height: 1.35; }
-.hero-about > * > * { opacity: 0; translate: 0 14px; transition: opacity .5s ease, translate .7s var(--ease-out); }
-.is-arrived .hero-about > * > * { opacity: 1; translate: 0 0; transition-delay: calc(.45s + var(--n, 0) * 80ms); }
+/* They wait for the head to get out of the way. (.home: dark-home.css gives the links a transition of their own.) */
+.home .cover-pin .hero-about > * > * { opacity: 0; translate: 0 14px; transition: opacity .5s ease, translate .7s var(--ease-out), color .25s ease; }
+.home .is-arrived .cover-pin .hero-about > * > * { --wait: calc(.6s + var(--n, 0) * 80ms); opacity: 1; translate: 0 0; transition-delay: var(--wait), var(--wait), 0s; }
 .hero-facts div:nth-child(2) { --n: 1; } .hero-facts div:nth-child(3) { --n: 2; } .hero-facts div:nth-child(4) { --n: 3; }
 .hero-about .hero-lines a { --n: 4; } .hero-about .hero-lines a + a { --n: 5; }
 
