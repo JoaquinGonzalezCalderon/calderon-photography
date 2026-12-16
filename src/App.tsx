@@ -420,6 +420,8 @@ const coverWorks: CoverWork[] = [
   wallPhoto('docentes-e', 'docentes-e-dscn7837', [81, 61, 21], [42, 76, 62]),
 ]
 
+const totalPhotos = albums.reduce((sum, album) => sum + albumPhotos(album).length, 0)
+
 /** The home's pictures download in the order they are seen: the wall, then the portrait, then everything else. */
 type HomeLoad = 'works' | 'portrait' | 'rest'
 
@@ -431,8 +433,6 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
   const [load, setLoad] = useState<HomeLoad>('works')
   // Someone who scrolls fast doesn't have to wait for the order
   const loadRest = load === 'rest' || hasMet
-  // While the narrator's bubble is up, the name and the photo slide left to make room for it
-  const [narratorTalking, setNarratorTalking] = useState(false)
   useReveal('home')
   const { t } = useI18n()
   const parallaxRef = usePointerParallax<HTMLElement>()
@@ -457,7 +457,7 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
   return <main className={`home home-dark${isReady ? ' is-ready' : ''}`}>
     <NewsTicker onNavigate={onNavigate} expandable warm={loadRest} />
     <CoverStage ready={isReady} works={coverWorks} onOpen={openWork} onArrive={setPortraitIn} onWorksLoaded={() => setLoad((step) => step === 'works' ? 'portrait' : step)}>
-    <section ref={parallaxRef} className={`hero-card${portraitIn && narratorTalking ? ' is-talking' : ''}`} aria-labelledby="hero-title">
+    <section ref={parallaxRef} className={`hero-card${portraitIn ? ' is-about' : ''}`} aria-labelledby="hero-title">
       <p className="hero-strip"><span>Joaquín Gonzalez Calderón</span><a href={site.instagramUrl} target="_blank" rel="noreferrer">@joaquinncalderon</a></p>
       <h1 className="hero-name" id="hero-title" aria-label="Joaquín Gonzalez Calderón">
         <span className="hero-first">Joaquín Gonzalez </span>
@@ -465,12 +465,17 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
       </h1>
       <figure className="hero-portrait">
         {load !== 'works' && <CoverPortrait alt={t.hero.portraitAlt} onSettled={() => setLoad('rest')} />}
+        <figcaption>{t.hero.about}</figcaption>
       </figure>
+      <div className="hero-about">
+      <dl className="hero-facts">
+        {t.hero.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+      </dl>
       <nav className="hero-lines" aria-label={t.hero.areas}>
-        {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.cases.albums(albums.length)}</span></a>)}
+        {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.photo.meta(albums.length, totalPhotos)}</span></a>)}
       </nav>
-      <p className="hero-lead">{t.hero.lead[0]}<br />{t.hero.lead[1]}</p>
-      <Narrator isReady={isReady && hasMet} loadFrames={loadRest} onSpeechChange={setNarratorTalking} />
+      </div>
+      <Narrator isReady={isReady && hasMet} loadFrames={loadRest} />
     </section>
     </CoverStage>
 
@@ -1189,7 +1194,6 @@ function LooseBoard({ onOpenPhoto }: { onOpenPhoto: (photos: Photo[], index: num
 }
 
 function PhotographyPage({ albums, onOpenAlbum, onOpenPhoto }: { albums: Album[]; onOpenAlbum: (album: Album) => void; onOpenPhoto: (photos: Photo[], index: number) => void }) {
-  const totalPhotos = albums.reduce((sum, album) => sum + albumPhotos(album).length, 0)
   const [activeAlbumIndex, setActiveAlbumIndex] = useState(0)
   const { t } = useI18n()
   const [orbitItems, orbitAlbumIndex] = useMemo(() => {

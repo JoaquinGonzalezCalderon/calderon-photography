@@ -18,8 +18,6 @@
   background: radial-gradient(34% 58% at 50% 78%, rgb(239 228 210 / .075), transparent 72%) no-repeat;
   transition: background-position 1s cubic-bezier(.65, 0, .35, 1);
 }
-/* The glow follows the photo when the narrator talks and it moves to the left */
-.home-dark .hero-card.is-talking { background-position: -30cqw 0; }
 .home-dark .hero-card .narrator.narrator { right: 0; }
 /* Name and handle float on their own at the top: no rule under them, so nothing draws a box */
 .home-dark .hero-strip { border-bottom: 0; padding-bottom: 0; color: var(--cream-dim); }
@@ -30,7 +28,6 @@
 .home-dark .hero-lines a { color: var(--cream-ink); }
 .home-dark .hero-lines b svg { color: var(--gold); opacity: .8; }
 .home-dark .hero-lines span { color: var(--cream-dim); }
-.home-dark .hero-lead { color: var(--cream-dim); }
 @container (max-aspect-ratio: 6 / 5) { .home-dark .hero-lines { border-color: var(--sheet-line); } }
 
 /* ---------- Area cards ---------- */

@@ -13,13 +13,12 @@ const pauses: Record<string, number> = { ',': 220, '.': 320, '?': 320, '!': 320,
  * Cartoon narrator: types its lines with lip-sync, blinks, breathes, looks toward
  * the pointer and answers when tapped. Sprites are stacked and switched by `data-frame`.
  */
-export function Narrator({ isReady, loadFrames = true, onSpeechChange }: { isReady: boolean; /** Whether its drawings may download yet */ loadFrames?: boolean; /** Told when the speech bubble shows or hides, so the cover can make room for it */ onSpeechChange?: (visible: boolean) => void }) {
+export function Narrator({ isReady, loadFrames = true }: { isReady: boolean; /** Whether its drawings may download yet */ loadFrames?: boolean; }) {
   const [isVisible, setIsVisible] = useState(false)
   const [frame, setFrame] = useState<Frame>('idle')
   const [look, setLook] = useState<Look>('center')
   const [text, setText] = useState('')
   const [isSpeechVisible, setIsSpeechVisible] = useState(false)
-  useEffect(() => { onSpeechChange?.(isSpeechVisible) }, [isSpeechVisible, onSpeechChange])
   const [isTalking, setIsTalking] = useState(false)
   const [hop, setHop] = useState(0)
   const [spoken, setSpoken] = useState('')
@@ -170,17 +169,17 @@ export function Narrator({ isReady, loadFrames = true, onSpeechChange }: { isRea
       <span className={`narrator-hop${hop ? ' is-hopping' : ''}`} key={hop}>
         <span className="narrator-body">
           {loadFrames && <>
-          <img className="f-idle" src="/areas/joaquin-cartoon-idle.webp" alt="" draggable={false} />
-          <img className="f-open" src="/areas/joaquin-cartoon-speaking.webp" alt="" draggable={false} />
-          <img className="f-blink" src="/areas/joaquin-blink.webp" alt="" draggable={false} />
-          <img className="f-left" src="/areas/joaquin-glance-left.webp" alt="" draggable={false} />
-          <img className="f-right" src="/areas/joaquin-glance-right.webp" alt="" draggable={false} />
-          <img className="f-up" src="/areas/joaquin-glance-up.webp" alt="" draggable={false} />
-          <img className="f-down" src="/areas/joaquin-glance-down.webp" alt="" draggable={false} />
-          <img className="f-up-left" src="/areas/joaquin-glance-up-left.webp" alt="" draggable={false} />
-          <img className="f-up-right" src="/areas/joaquin-glance-up-right.webp" alt="" draggable={false} />
-          <img className="f-down-left" src="/areas/joaquin-glance-down-left.webp" alt="" draggable={false} />
-          <img className="f-down-right" src="/areas/joaquin-glance-down-right.webp" alt="" draggable={false} />
+          <img className="f-idle" src="/areas/joaquin-bigote-idle.webp" alt="" draggable={false} />
+          <img className="f-open" src="/areas/joaquin-bigote-speaking.webp" alt="" draggable={false} />
+          <img className="f-blink" src="/areas/joaquin-bigote-blink.webp" alt="" draggable={false} />
+          <img className="f-left" src="/areas/joaquin-bigote-glance-left.webp" alt="" draggable={false} />
+          <img className="f-right" src="/areas/joaquin-bigote-glance-right.webp" alt="" draggable={false} />
+          <img className="f-up" src="/areas/joaquin-bigote-glance-up.webp" alt="" draggable={false} />
+          <img className="f-down" src="/areas/joaquin-bigote-glance-down.webp" alt="" draggable={false} />
+          <img className="f-up-left" src="/areas/joaquin-bigote-glance-up-left.webp" alt="" draggable={false} />
+          <img className="f-up-right" src="/areas/joaquin-bigote-glance-up-right.webp" alt="" draggable={false} />
+          <img className="f-down-left" src="/areas/joaquin-bigote-glance-down-left.webp" alt="" draggable={false} />
+          <img className="f-down-right" src="/areas/joaquin-bigote-glance-down-right.webp" alt="" draggable={false} />
           </>}
         </span>
       </span>

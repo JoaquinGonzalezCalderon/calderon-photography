@@ -34,7 +34,7 @@
 
 /* ---------- Surname and portrait ---------- */
 /* The cover itself lies over the wall; only its links and the narrator catch the pointer */
-.home .cover-pin .hero-card { --talk-scale: .6; --talk-drop: 13cqh; position: absolute; inset: 18px var(--gutter) 22px; width: auto; max-width: calc(var(--max) - var(--gutter) * 2); height: auto; min-height: 0; margin-inline: auto; background: none; pointer-events: none; }
+.home .cover-pin .hero-card { --about-scale: .6; --about-drop: 3cqh; position: absolute; inset: 18px var(--gutter) 22px; width: auto; max-width: calc(var(--max) - var(--gutter) * 2); height: auto; min-height: 0; margin-inline: auto; background: none; pointer-events: none; }
 .home .cover-pin .hero-card :is(a, button) { pointer-events: auto; }
 
 /* Starts in the middle of the screen and climbs to its place at the top. Uses `translate`, like the pointer parallax;
@@ -44,18 +44,67 @@
 /* Over the pictures the letters need a little lift; it goes as they leave */
 .home .cover-pin .hero-last { text-shadow: 0 0 calc(60px * (1 - var(--open))) rgb(0 0 0 / .55); }
 
-.home .cover-pin .hero-portrait { translate: calc(var(--px, 0) * 16px) calc((1 - var(--rise)) * 112cqh + var(--py, 0) * 8px); }
-/* .is-ready twice over: home.css fades the photo out on scroll, which here is when it arrives */
+/* The head: it grows from the middle of the screen as the works leave, a little past its size, and then steps aside.
+   `scale` follows the scroll, `transform` the step aside and `translate` the pointer. */
+.home .cover-pin .hero-portrait {
+  --fh: 88cqh; bottom: auto; top: calc((100cqh - var(--fh)) / 2 + 2cqh); left: calc(50cqw - var(--fh) * 600 / 810 / 2); height: var(--fh); aspect-ratio: 600 / 810;
+  scale: calc(.12 + var(--rise) * 1.02); opacity: calc(var(--rise) * 9 - .25); translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 8px); will-change: scale;
+}
 .home .cover-stage .cover-pin .hero-portrait picture { display: contents; }
-.home.is-ready .cover-stage .cover-pin .hero-portrait img { filter: grayscale(1) contrast(1.12) brightness(1.04); opacity: 0; transform: translateY(60px); transition: opacity .5s ease, transform .9s var(--ease-out); animation: none; }
-.home.is-ready .cover-stage .cover-pin .hero-portrait img.is-loaded { opacity: 1; transform: none; }
+/* .is-ready twice over: home.css fades the photo out on scroll, which here is when it arrives. It is already a print,
+   so it takes no filter, and it keeps its chin, so no mask either. */
+.home.is-ready .cover-stage .cover-pin .hero-portrait img { filter: none; -webkit-mask-image: none; mask-image: none; opacity: 0; transform: none; transition: opacity .5s ease; animation: none; }
+.home.is-ready .cover-stage .cover-pin .hero-portrait img.is-loaded { opacity: 1; }
+/* The caption across the forehead; live text, so it changes with the language */
+.hero-portrait figcaption { position: absolute; top: 23.2%; left: 46%; color: #fff; font-family: var(--sans); font-size: calc(var(--fh) * .077); font-weight: 600; letter-spacing: -.01em; line-height: 1; text-transform: uppercase; text-shadow: 0 0 .5em rgb(0 0 0 / .5); white-space: nowrap; transform: translate(-50%, -50%); opacity: 0; transition: opacity .4s ease; }
+.hero-portrait:has(.is-loaded) figcaption { opacity: 1; }
 
-@container (min-aspect-ratio: 6 / 5) { .home .cover-pin .hero-card.is-talking .hero-portrait { transform: translateX(-31cqw); } }
+/* ---------- Second beat: about me ---------- */
+.home .cover-pin :is(.hero-strip, .hero-about, .narrator) { animation: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility 0s .35s; }
+.home .cover-stage.is-arrived :is(.hero-strip, .hero-about, .narrator) { opacity: 1; visibility: visible; transition-delay: 0s; }
+.home .cover-pin .hero-about { position: absolute; z-index: 3; }
+.home .cover-pin .hero-lines { position: static; justify-content: space-between; padding-top: clamp(14px, 2.6cqh, 26px); border-top-color: rgb(239 228 210 / .1); }
 
-/* ---------- Second beat: everything that belongs to the composed cover ---------- */
-.home .cover-pin :is(.hero-strip, .hero-lines, .hero-lead, .narrator) { animation: none; opacity: 0; visibility: hidden; transition: opacity .35s ease, transform 1s cubic-bezier(.65, 0, .35, 1), visibility 0s .35s; }
-.home .cover-stage.is-arrived :is(.hero-strip, .hero-lines, .hero-lead, .narrator) { opacity: 1; visibility: visible; transition-delay: 0s; }
-.home .cover-stage.is-arrived .hero-card.is-talking .hero-lead { opacity: 0; }
+/* A colophon: label in mono, value in the text face, a hairline between rows */
+.hero-facts { display: grid; margin: 0; }
+.hero-facts div { display: grid; grid-template-columns: 8.2em minmax(0, 1fr); align-items: baseline; gap: 14px; padding: clamp(6px, 1.15cqh, 11px) 0; border-top: 1px solid rgb(239 228 210 / .1); font-size: clamp(14px, 1.15cqw, 17px); }
+.hero-facts dt { color: rgb(239 228 210 / .6); font-family: var(--mono); font-size: 12px; }
+.hero-facts dd { margin: 0; color: #efe4d2; font-weight: 500; line-height: 1.35; }
+.hero-about > * > * { opacity: 0; translate: 0 14px; transition: opacity .5s ease, translate .7s var(--ease-out); }
+.is-arrived .hero-about > * > * { opacity: 1; translate: 0 0; transition-delay: calc(.45s + var(--n, 0) * 80ms); }
+.hero-facts div:nth-child(2) { --n: 1; } .hero-facts div:nth-child(3) { --n: 2; } .hero-facts div:nth-child(4) { --n: 3; }
+.hero-about .hero-lines a { --n: 4; } .hero-about .hero-lines a + a { --n: 5; }
+
+/* Wide: the head takes the left, and the surname, the facts and the links share the right column */
+@container (min-aspect-ratio: 6 / 5) {
+  .home .hero-card.is-about .hero-portrait { transform: translateX(-29cqw) scale(.84); }
+  .home .hero-card.is-about .hero-name { transform: translateY(var(--about-drop)) scale(var(--about-scale)); }
+  .home .cover-pin .hero-about { top: calc(30px + var(--about-drop) + var(--mast) * var(--about-scale) + 3.4cqh); left: calc(50cqw - var(--mast) * 3.09 * (var(--about-scale) - .5)); width: calc(var(--mast) * 3.09 * var(--about-scale)); min-width: 500px; }
+}
+/* Low windows (small laptops): a smaller surname and tighter rows, so the links end above the narrator's bubble */
+@media (max-height: 740px) { .home .cover-pin .hero-card { --about-scale: .5; --about-drop: 0cqh; } }
+@container (min-aspect-ratio: 6 / 5) and (max-height: 640px) {
+  .home .cover-pin .hero-about { right: 0; width: auto; min-width: 0; }
+  .hero-facts div { padding: 4px 0; }
+  .home .cover-pin .hero-lines { flex-wrap: nowrap; justify-content: flex-start; gap: 48px; padding-top: 10px; }
+  .home .cover-pin .hero-lines a { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding-bottom: 0; }
+  .home .cover-pin .hero-lines b { font-size: 28px; }
+  .home .cover-pin .hero-lines span { grid-column: 1 / -1; }
+}
+/* Tall: surname, head, then the facts over the links; the narrator stands by the jaw */
+@container (max-aspect-ratio: 6 / 5) {
+  .home .cover-pin .hero-portrait { --fh: calc(100cqh - 318px); top: 108px; }
+  .home .cover-pin .hero-about { right: 0; bottom: 0; left: 0; }
+  /* Number and name on one line, the count under them */
+  .home .cover-pin .hero-lines { gap: 16px; padding-top: 10px; }
+  .home .cover-pin .hero-lines a { display: grid; grid-template-columns: auto 1fr; gap: 5px 6px; padding-bottom: 0; }
+  .home .cover-pin .hero-lines span { display: block; grid-column: 1 / -1; font-size: 11px; }
+  .hero-facts div { grid-template-columns: 92px minmax(0, 1fr); gap: 6px; padding: 6px 0; font-size: 13px; }
+  .home .cover-pin .hero-card .narrator.narrator { bottom: 200px; }
+  /* The face is right behind the bubble: keep it to one line */
+  .home .cover-pin .narrator-name { display: none; }
+  .home .cover-pin .hero-card .narrator .narrator-bubble { min-height: 0; }
+}
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {

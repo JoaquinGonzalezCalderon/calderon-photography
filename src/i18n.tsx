@@ -45,9 +45,10 @@ const es = {
   },
   hero: {
     kicker: 'Portfolio 2026',
-    lead: ['Analista en sistemas.', 'Fotógrafo amateur.'],
+    about: 'Sobre mí',
+    facts: [{ label: 'Edad', value: '23 años' }, { label: 'Hago', value: 'Sistemas y fotografía amateur' }, { label: 'Lugar', value: 'Entre Ríos, Argentina' }, { label: 'Trabajé con', value: 'Raygal, Scentea, Los Santos, Teko Mates' }],
     areas: 'Áreas',
-    portraitAlt: 'Joaquín Gonzalez Calderón con gorra, mirando a cámara',
+    portraitAlt: 'Joaquín Gonzalez Calderón de frente, con bigote, impreso en trama de puntos',
   },
   cases: {
     systemsRule: 'Apps y sitios web',
@@ -235,7 +236,7 @@ const es = {
   narrator: {
     aria: 'Presentación de Joaquín',
     button: 'Tocá al personaje de Joaquín para que diga algo más',
-    intro: ['Hola, ¿cómo estás?', 'Soy Joaquín Gonzalez Calderón, tengo 23 años. Soy analista en sistemas y fotógrafo amateur.'],
+    intro: ['Hola, ¿cómo estás?', 'Esto es un poco sobre mí.'],
     extras: ['¡Ey! Bajá y mirá las dos áreas del portfolio.', 'Si tenés un proyecto, escribime al final de la página.', 'En Fotografía podés hacer girar los álbumes.', 'En Sistemas tocá un proyecto para abrirlo.'],
   },
 }
@@ -279,9 +280,10 @@ const en: Messages = {
   },
   hero: {
     kicker: 'Portfolio 2026',
-    lead: ['Systems analyst.', 'Amateur photographer.'],
+    about: 'About me',
+    facts: [{ label: 'Age', value: '23' }, { label: 'I do', value: 'Systems and amateur photography' }, { label: 'Based in', value: 'Entre Ríos, Argentina' }, { label: 'Worked with', value: 'Raygal, Scentea, Los Santos, Teko Mates' }],
     areas: 'Areas',
-    portraitAlt: 'Joaquín Gonzalez Calderón in a cap, looking at the camera',
+    portraitAlt: 'Joaquín Gonzalez Calderón facing the camera, with a moustache, printed in halftone dots',
   },
   cases: {
     systemsRule: 'Apps and websites',
@@ -469,7 +471,7 @@ const en: Messages = {
   narrator: {
     aria: 'Joaquín’s introduction',
     button: 'Tap Joaquín’s character to make him say something else',
-    intro: ['Hi, how are you?', 'I’m Joaquín Gonzalez Calderón, I’m 23. I’m a systems analyst and an amateur photographer.'],
+    intro: ['Hi, how are you?', 'This is a bit about me.'],
     extras: ['Hey! Scroll down and check out the two areas of the portfolio.', 'If you have a project, message me at the bottom of the page.', 'In Photography you can spin the albums.', 'In Systems, tap a project to open it.'],
   },
 }
@@ -511,9 +513,10 @@ const pt: Messages = {
   },
   hero: {
     kicker: 'Portfólio 2026',
-    lead: ['Analista de sistemas.', 'Fotógrafo amador.'],
+    about: 'Sobre mim',
+    facts: [{ label: 'Idade', value: '23 anos' }, { label: 'Faço', value: 'Sistemas e fotografia amadora' }, { label: 'Lugar', value: 'Entre Ríos, Argentina' }, { label: 'Trabalhei com', value: 'Raygal, Scentea, Los Santos, Teko Mates' }],
     areas: 'Áreas',
-    portraitAlt: 'Joaquín Gonzalez Calderón de boné, olhando para a câmera',
+    portraitAlt: 'Joaquín Gonzalez Calderón de frente, com bigode, impresso em retícula de pontos',
   },
   cases: {
     systemsRule: 'Apps e sites',
@@ -701,7 +704,7 @@ const pt: Messages = {
   narrator: {
     aria: 'Apresentação de Joaquín',
     button: 'Toque no personagem do Joaquín para ele dizer mais alguma coisa',
-    intro: ['Oi, tudo bem?', 'Sou Joaquín Gonzalez Calderón, tenho 23 anos. Sou analista de sistemas e fotógrafo amador.'],
+    intro: ['Oi, tudo bem?', 'Isto é um pouco sobre mim.'],
     extras: ['Ei! Desce e olha as duas áreas do portfólio.', 'Se você tem um projeto, me escreve no final da página.', 'Em Fotografia você pode girar os álbuns.', 'Em Sistemas, toca num projeto para abri-lo.'],
   },
 }
@@ -743,9 +746,10 @@ const zh: Messages = {
   },
   hero: {
     kicker: '作品集 2026',
-    lead: ['系统分析师。', '业余摄影师。'],
+    about: '关于我',
+    facts: [{ label: '年龄', value: '23 岁' }, { label: '从事', value: '系统与业余摄影' }, { label: '所在地', value: '阿根廷 · 恩特雷里奥斯' }, { label: '合作过', value: 'Raygal, Scentea, Los Santos, Teko Mates' }],
     areas: '领域',
-    portraitAlt: '戴着棒球帽、直视镜头的 Joaquín Gonzalez Calderón',
+    portraitAlt: 'Joaquín Gonzalez Calderón 正面照，留着小胡子，网点印刷风格',
   },
   cases: {
     systemsRule: '应用与网站',
@@ -933,7 +937,7 @@ const zh: Messages = {
   narrator: {
     aria: 'Joaquín 的自我介绍',
     button: '点击 Joaquín 的卡通形象，让他再说点什么',
-    intro: ['你好，最近怎么样？', '我是 Joaquín Gonzalez Calderón，今年 23 岁。我是系统分析师，也是业余摄影师。'],
+    intro: ['你好，最近怎么样？', '这是关于我的一点介绍。'],
     extras: ['嘿！往下滑，看看作品集的两个领域。', '如果你有项目，可以在页面底部联系我。', '在“摄影”里，你可以转动相册。', '在“系统”里，点开一个项目看看。'],
   },
 }

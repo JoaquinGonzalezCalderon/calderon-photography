@@ -3,11 +3,12 @@ import './cover-stage.css'
 
 /*
   The cover in two beats, driven by the scroll. First the work: projects and photos spread over the whole screen with
-  the surname in front. Scrolling opens them outward, lifts the surname to the top and brings the portrait up from
-  below; only then do the links and the narrator (the `children`) come in. The stage is pinned while that happens.
+  the surname in front. Scrolling opens them outward, lifts the surname to the top and zooms the head in from the
+  middle; then it steps aside and the facts, the links and the narrator (the `children`) come in. The stage is pinned
+  while that happens.
 
   The scroll position becomes three 0..1 variables the CSS reads: --open (works leaving), --lift (surname to its
-  place) and --rise (portrait coming up).
+  place) and --rise (the head zooming in).
 */
 
 export type CoverWork = {
@@ -29,7 +30,7 @@ const ease = (value: number) => value * value * (3 - 2 * value)
 /** Progress of `t` between two points, eased at both ends */
 const between = (t: number, from: number, to: number) => ease(clamp((t - from) / (to - from)))
 /** From here on the portrait counts as arrived */
-const ARRIVED = 0.6
+const ARRIVED = 0.7
 
 /** Whether an image has settled: fully loaded, or failed. Also catches cached ones that finish before React listens. */
 function useSettled(onSettled?: () => void) {
@@ -44,8 +45,8 @@ function useSettled(onSettled?: () => void) {
 export function CoverPortrait({ alt, onSettled }: { alt: string; onSettled: () => void }) {
   const { loaded, img } = useSettled(onSettled)
   return <picture>
-    <source srcSet="/areas/portrait-yo2.avif" type="image/avif" />
-    <img {...img} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-yo2.webp" alt={alt} width="1239" height="1269" fetchPriority="high" />
+    <source srcSet="/areas/portrait-head.avif" type="image/avif" />
+    <img {...img} className={loaded ? 'is-loaded' : undefined} src="/areas/portrait-head.webp" alt={alt} width="600" height="810" fetchPriority="high" />
   </picture>
 }
 
@@ -116,7 +117,7 @@ export function CoverStage({ ready, works, onOpen, onArrive, onWorksLoaded, chil
     const apply = (t: number) => {
       stage.style.setProperty('--open', between(t, 0, 0.72).toFixed(4))
       stage.style.setProperty('--lift', between(t, 0.04, 0.56).toFixed(4))
-      stage.style.setProperty('--rise', between(t, -0.06, 0.64).toFixed(4))
+      stage.style.setProperty('--rise', between(t, 0.06, 0.7).toFixed(4))
       setArrived(t > ARRIVED)
       if (t > 0) setMoving(true)
     }
