@@ -69,16 +69,16 @@
 @keyframes corner-in { to { opacity: 1; } }
 
 /* Narrator: bubble beside the character, both anchored bottom-right */
-:is(.hero-card, .index-narrator) .narrator { margin: 0; min-height: 0; position: absolute; z-index: 4; right: clamp(18px, 3.6cqw, 52px); bottom: clamp(16px, 3cqw, 40px); display: flex; flex-direction: row; align-items: flex-end; gap: 12px; width: auto; max-width: min(500px, 62%); padding: 0; translate: none; }
+:is(.hero-card, .index-narrator) .narrator { margin: 0; min-height: 0; position: absolute; z-index: 4; right: clamp(18px, 3.6cqw, 52px); bottom: clamp(16px, 3cqw, 40px); display: flex; flex-direction: row; align-items: flex-end; gap: 12px; width: auto; max-width: min(720px, 70%); padding: 0; translate: none; }
 
 /* Glass speech bubble */
 :is(.hero-card, .index-narrator) .narrator-bubble {
-  position: relative; flex: 0 1 auto; display: grid; gap: 4px; min-width: 92px; max-width: 360px; margin-right: 22px; margin-bottom: 30px; padding: 12px 16px 13px;
+  position: relative; flex: 0 1 auto; display: grid; gap: 4px; min-width: 108px; max-width: 530px; margin-right: 22px; margin-bottom: 38px; padding: 14px 20px 16px;
   border: 1px solid rgb(255 255 255 / .22); border-radius: 22px;
   background: linear-gradient(140deg, rgb(255 255 255 / .18), rgb(255 255 255 / .05) 60%, rgb(255 255 255 / .06)), rgb(30 30 33 / .9);
   backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), inset 0 -10px 24px rgb(255 255 255 / .05), 0 20px 44px -12px rgb(0 0 0 / .6);
-  color: var(--cream); font-size: 15px; line-height: 1.45; text-shadow: 0 1px 2px rgb(0 0 0 / .35);
+  color: var(--cream); font-size: 18px; line-height: 1.4; text-shadow: 0 1px 2px rgb(0 0 0 / .35);
   transform-origin: right bottom; transform: translateY(10px) scale(.92);
   transition: opacity .25s ease-out, transform .45s cubic-bezier(.34, 1.56, .64, 1), visibility 0s linear .45s;
 }
@@ -94,7 +94,7 @@
 :is(.hero-card, .index-narrator) .narrator-bubble::after { right: -28px; bottom: -6px; width: 8px; height: 8px; }
 :is(.hero-card, .index-narrator) .narrator-bubble.is-visible::before { transform: scale(1); transition-delay: .12s; }
 :is(.hero-card, .index-narrator) .narrator-bubble.is-visible::after { transform: scale(1); transition-delay: .2s; }
-.narrator-name { color: rgb(239 228 210 / .62); font-family: var(--mono); font-size: 12px; letter-spacing: .04em; }
+.narrator-name { color: rgb(239 228 210 / .62); font-family: var(--mono); font-size: 13px; letter-spacing: .04em; }
 .narrator-text { min-height: 1.45em; text-wrap: pretty; }
 :is(.hero-card, .index-narrator) .narrator-caret { width: 2px; height: 1.05em; margin-left: 3px; vertical-align: -3px; border-radius: 2px; background: var(--cream); }
 .narrator-dots { display: inline-flex; align-items: center; gap: 5px; height: 1.45em; }
@@ -106,7 +106,7 @@
   :is(.hero-card, .index-narrator) .narrator-bubble, :is(.hero-card, .index-narrator) .narrator-bubble::before, :is(.hero-card, .index-narrator) .narrator-bubble::after { background: rgb(44 44 48 / .94); }
 }
 
-.narrator-character { position: relative; flex: none; width: clamp(88px, 8cqw, 120px); aspect-ratio: 1; margin: 0; padding: 0; border-radius: 50%; cursor: pointer; opacity: 0; transform: none; transition: none; -webkit-tap-highlight-color: transparent; }
+.narrator-character { position: relative; flex: none; width: clamp(104px, 9.8cqw, 148px); aspect-ratio: 1; margin: 0; padding: 0; border-radius: 50%; cursor: pointer; opacity: 0; transform: none; transition: none; -webkit-tap-highlight-color: transparent; }
 .narrator-character.is-visible { opacity: 1; transform: none; animation: pop-in .95s cubic-bezier(.34, 1.56, .64, 1) both; }
 @keyframes pop-in {
   0% { opacity: 0; transform: translateY(46px) scale(.3) rotate(-28deg); }
@@ -258,8 +258,8 @@ a.case-card:hover { box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7); }
   .hero-card { height: min(calc(100svh - var(--header-h) - 170px), 700px); min-height: 480px; }
   .hero-card { --edge: 16px; }
   :is(.hero-card, .index-narrator) .narrator.narrator { right: 10px; left: 10px; justify-content: flex-end; max-width: none; }
-  .narrator-character { width: 60px; }
-  :is(.hero-card, .index-narrator) .narrator-bubble { min-width: 0; max-width: 220px; margin-bottom: 8px; padding: 9px 12px 10px; font-size: 12.5px; line-height: 1.35; }
+  .narrator-character { width: 74px; }
+  :is(.hero-card, .index-narrator) .narrator-bubble { min-width: 0; max-width: 250px; margin-bottom: 12px; padding: 10px 14px 11px; font-size: 14px; line-height: 1.35; }
   .case-grid { grid-template-columns: 1fr; }
   .case-card { min-height: 0; }
 }
