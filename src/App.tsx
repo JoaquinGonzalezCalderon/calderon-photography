@@ -4,6 +4,7 @@ import { photos as allPhotos, type Photo } from './data/photos'
 import { site } from './config/site'
 import { langs, useI18n, type Messages } from './i18n'
 import { Narrator } from './components/Narrator'
+import { RollingDigits, RollingText } from './components/Roll'
 import { CoverPortrait, CoverStage, type CoverWork } from './components/CoverStage'
 import { Orbit } from './components/Orbit'
 import { SplitLetters, useMagnetic, usePointerParallax, useTilt } from './motion'
@@ -471,7 +472,10 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
         {t.hero.facts.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
       </dl>
       <nav className="hero-lines" aria-label={t.hero.areas}>
-        {areaOrder.map((area) => <a key={area} href={pathForArea(area)} onClick={go(area)}><b>{t.areas[area]}<Arrow /></b><span>{area === 'systems' ? t.cases.systemsFoot : t.photo.meta(albums.length, totalPhotos)}</span></a>)}
+        {areaOrder.map((area) => {
+          const count = area === 'systems' ? t.cases.systemsFoot : t.photo.meta(albums.length, totalPhotos)
+          return <a key={area} href={pathForArea(area)} onClick={go(area)} aria-label={`${t.areas[area]}, ${count}`}><b><RollingText text={t.areas[area]} /><Arrow /></b><span><RollingDigits text={count} /></span></a>
+        })}
       </nav>
       </div>
       <Narrator isReady={isReady && hasMet} loadFrames={loadRest} />
