@@ -10,7 +10,6 @@ const albumsFile = path.join(root, 'src', 'data', 'albums.ts')
 
 const albumNames = {
   scentea: 'Scentea',
-  lossantos: 'Los Santos',
   campusparty: 'Campus Party Paraná',
   jornadauader: 'Jornada Recreativa y Deportiva UADER',
   tekomates: 'Teko Mates',
@@ -23,7 +22,6 @@ const albumCovers = {
   tekomates: 'tekomates-dscn5603',
   'desafio ciudadania': 'desafio-ciudadania-dscn6298',
   scentea: 'scentea-dscn6114',
-  lossantos: 'lossantos-dscn6493-01',
 }
 
 const albumCategories = {
@@ -32,7 +30,6 @@ const albumCategories = {
   tekomates: 'OTHER',
   'desafio ciudadania': 'EVENTS',
   scentea: 'OTHER',
-  lossantos: 'OTHER',
 }
 
 const driveUrls = {
@@ -40,7 +37,6 @@ const driveUrls = {
   tekomates: 'https://drive.google.com/drive/folders/14MNtGRw_4O1LFl9O_zwQi51kCwn0UVf1?usp=sharing',
   'desafio ciudadania': 'https://drive.google.com/drive/folders/1EGfYnA4cN1ykFvVD4pE7M4QuptNYBcjp?usp=sharing',
   scentea: 'https://drive.google.com/drive/u/1/folders/1N7iPyQVrwzDpUguv07yhMY49Lp5L2PEl',
-  lossantos: 'https://drive.google.com/drive/folders/1Kj2s15P81QRqUbpzC6N9pR2NjkeopuN6?usp=sharing',
 }
 
 async function walk(dir) {
@@ -96,7 +92,7 @@ const photoLines = records.map(({ id, folderPath, filename, category, width, hei
   return `  photo(${quote(id)}, ${quote(folderPath)}, ${quote(category)}, ${tags}, ${quote(orientation)}, ${width}, ${height}),`
 }).join('\n')
 
-const albumOrder = ['campusparty', 'jornadauader', 'tekomates', 'desafio ciudadania', 'scentea', 'lossantos']
+const albumOrder = ['campusparty', 'jornadauader', 'tekomates', 'desafio ciudadania', 'scentea']
 const albumFolders = [...new Set(records.map((record) => record.folder))].sort((a, b) => albumOrder.indexOf(a) - albumOrder.indexOf(b))
 const driveLines = albumFolders.map((folder) => `  ${quote(slugify(folder))}: ${quote(driveUrls[folder] ?? '')},`).join('\\n')
 const albumLines = albumFolders.map((folder) => {

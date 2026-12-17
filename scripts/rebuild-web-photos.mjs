@@ -9,7 +9,7 @@ import sharp from 'sharp'
 
 const root = process.cwd()
 const requested = process.argv.slice(2)
-const sourceRoots = (requested.length ? requested : ['fotos', 'INNOVALAB', 'desafio ciudadania', 'lossantos', 'scentea', 'DOCENTES E', 'SUELTAS']).map((dir) => path.join(root, dir))
+const sourceRoots = (requested.length ? requested : ['fotos', 'INNOVALAB', 'desafio ciudadania', 'scentea', 'DOCENTES E', 'SUELTAS']).map((dir) => path.join(root, dir))
 const outputRoot = path.join(root, 'public', 'photos', 'web')
 const sizes = { thumb: [640, 80], medium: [1200, 82], large: [2048, 84] }
 const slugify = (value) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase()

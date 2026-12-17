@@ -409,7 +409,7 @@ const wallProject = (id: string, title: string, src: string, wide: CoverWork['wi
 /** What the cover opens with, placed by hand: a row above the surname and one below, running off the edges */
 const coverWorks: CoverWork[] = [
   wallProject('raygal', 'Raygal', '/areas/jgc-raygal.webp', [-4, 6, 24], [-12, 3, 56], 1440 / 699),
-  wallPhoto('lossantos', 'lossantos-dscn6414', [22, -7, 12.5], [49, -3, 29]),
+  wallPhoto('scentea', 'scentea-dscn6114', [22, -7, 12.5], [49, -3, 29]),
   wallProject('may', 'MAY', '/areas/may-home.webp', [38, 3, 21], [4, 20, 40]),
   wallPhoto('padel', 'padel-dsc-0210-01', [62.5, -3, 16], [51, 22, 56]),
   wallProject('enjambre', 'Enjambre', '/areas/enjambre-drones.webp', [81.5, 5, 22]),
@@ -530,7 +530,6 @@ const systemsShowcase: { name?: string; demo?: DemoId; image: string; wip?: bool
   { name: 'Raygal', image: '/areas/jgc-raygal.webp', wip: true },
   { name: 'Vino & Co', image: '/areas/jgc-vinoyco.webp', wip: true },
   { name: 'Inmobiliaria Andrea Duré', image: '/areas/jgc-inmobiliaria.webp' },
-  { name: 'Barbería Los Santos', image: '/areas/jgc-barberia.webp', wip: true },
   { name: 'Analía Calderón', image: '/areas/jgc-amelia.webp', wip: true },
   { name: 'Mate Único', image: '/areas/jgc-mate.webp' },
   { demo: 'cafeteria', image: '/areas/demo-cafeteria.webp' },
@@ -620,7 +619,6 @@ const clientSites: Record<ClientId, { name: string; image: string; status: Statu
   raygal: { name: 'Raygal', image: '/areas/jgc-raygal.webp', status: 'wip', video: { src: '/areas/raygal-promo.mp4', poster: '/areas/raygal-promo-poster.webp' } },
   vinoyco: { name: 'Vino & Co', image: '/areas/jgc-vinoyco.webp', status: 'wip' },
   inmobiliaria: { name: 'Inmobiliaria Andrea Duré', image: '/areas/jgc-inmobiliaria.webp', status: 'live', href: 'https://andreadure.com/' },
-  barberia: { name: 'Barbería Los Santos', image: '/areas/jgc-barberia.webp', status: 'wip', href: 'https://lossantos-coral.vercel.app/' },
   analia: { name: 'Analía Calderón', image: '/areas/jgc-amelia.webp', status: 'wip' },
   mate: { name: 'Mate Único', image: '/areas/jgc-mate.webp', status: 'uni', href: 'https://mate-unico-deployed.vercel.app/' },
 }
@@ -645,7 +643,6 @@ const board: BoardEntry[] = [
   client('raygal'),
   client('vinoyco'),
   client('inmobiliaria'),
-  client('barberia'),
   client('analia'),
   client('mate'),
 ]
