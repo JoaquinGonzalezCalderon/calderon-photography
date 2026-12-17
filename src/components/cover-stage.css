@@ -100,20 +100,39 @@
   .home .cover-pin .hero-lines b { font-size: 28px; }
   .home .cover-pin .hero-lines span { grid-column: 1 / -1; }
 }
-/* Tall: surname, head, then the facts over the links; the narrator stands by the jaw */
+/* Tall: surname, then the head on the left with the narrator beside it, then the facts over the links.
+   1.14 is the scale the head ends at, so it takes .8444 of --fh in width; the narrator gets what is left. */
 @container (max-aspect-ratio: 6 / 5) {
-  .home .cover-pin .hero-portrait { --fh: calc(100cqh - 318px); top: 108px; }
+  .home .cover-pin .hero-card :is(.hero-portrait, .narrator) { --fh: min(100cqh - 318px, 68cqw); }
+  .home .cover-pin .hero-portrait { top: calc(108px + (100cqh - 318px - var(--fh)) / 3); }
+  .home .hero-card.is-about .hero-portrait { transform: translateX(calc(var(--fh) * .3704 - 43.86cqw)); }
   .home .cover-pin .hero-about { right: 0; bottom: 0; left: 0; }
   /* Number and name on one line, the count under them */
   .home .cover-pin .hero-lines { gap: 16px; padding-top: 10px; }
   .home .cover-pin .hero-lines a { display: grid; grid-template-columns: auto 1fr; gap: 5px 6px; padding-bottom: 0; }
   .home .cover-pin .hero-lines span { display: block; grid-column: 1 / -1; font-size: 11px; }
-  .hero-facts div { grid-template-columns: 92px minmax(0, 1fr); gap: 6px; padding: 6px 0; font-size: 13px; }
-  .home .cover-pin .hero-card .narrator.narrator { bottom: 200px; }
-  /* The face is right behind the bubble: keep it to one line */
+  .hero-facts div { grid-template-columns: 98px minmax(0, 1fr); gap: 6px; padding: 6px 0; font-size: 13px; }
+  .home .cover-pin .hero-card .narrator.narrator { right: 0; bottom: 200px; left: auto; flex-direction: column; justify-content: flex-end; gap: 22px; width: calc(100cqw - var(--fh) * .8444 - 8px); max-width: none; }
   .home .cover-pin .narrator-name { display: none; }
-  .home .cover-pin .hero-card .narrator .narrator-bubble { min-height: 0; }
+  /* The bubble sits over the character, so its tail goes down */
+  .home .cover-pin .hero-card .narrator .narrator-bubble { max-width: min(100%, 260px); min-height: 0; margin: 0; padding: 10px 13px 11px; border-radius: 18px; }
+  .home .cover-pin .hero-card .narrator .narrator-bubble::before { right: 44px; bottom: -12px; width: 11px; height: 11px; }
+  .home .cover-pin .hero-card .narrator .narrator-bubble::after { right: 38px; bottom: -21px; width: 7px; height: 7px; }
 }
+/* Short phones: a smaller narrator, so the longest line still ends under the surname */
+@container (max-aspect-ratio: 6 / 5) and (max-height: 545px) {
+  .home .cover-pin .hero-card .narrator.narrator { bottom: 190px; gap: 18px; }
+  .home .cover-pin .hero-card .narrator .narrator-character { width: 60px; }
+  .home .cover-pin .hero-card .narrator .narrator-bubble { padding: 8px 12px 9px; font-size: 13px; }
+}
+/* The shortest ones have room to the side instead: bubble and narrator in a row again */
+@container (max-aspect-ratio: 6 / 5) and (max-height: 470px) and (min-width: 311px) {
+  .home .cover-pin .hero-card .narrator.narrator { flex-direction: row; gap: 20px; }
+  .home .cover-pin .hero-card .narrator .narrator-bubble::before { right: -11px; bottom: 8px; }
+  .home .cover-pin .hero-card .narrator .narrator-bubble::after { right: -19px; bottom: 2px; }
+}
+/* The narrowest ones: a smaller head, so the bubble is not squeezed */
+@container (max-width: 310px) { .home .cover-pin .hero-card :is(.hero-portrait, .narrator) { --fh: min(100cqh - 318px, 48cqw); } }
 
 /* ---------- Phones ---------- */
 @media (max-width: 760px) {
