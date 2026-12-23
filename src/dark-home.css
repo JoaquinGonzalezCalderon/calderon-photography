@@ -35,7 +35,7 @@
 .home-dark .case-photo { background: radial-gradient(110% 80% at 50% 0%, var(--sheet-hi), var(--sheet) 65%); color: var(--cream-ink); }
 .home-dark .case-photo .case-title { color: var(--cream-ink); }
 .home-dark .case-cta .arrow { color: var(--gold); }
-.home-dark .case-stack img { box-shadow: 0 18px 34px -12px rgb(0 0 0 / .9); }
+.home-dark .case-print { box-shadow: 0 18px 34px -12px rgb(0 0 0 / .9); }
 
 /* ---------- Contact ---------- */
 .home-dark .case-contact { background: linear-gradient(120deg, var(--sheet-hi), var(--sheet) 70%); color: var(--cream-ink); }

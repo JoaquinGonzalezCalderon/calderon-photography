@@ -34,7 +34,7 @@
 
 /* ---------- Surname and portrait ---------- */
 /* The cover itself lies over the wall; only its links and the narrator catch the pointer */
-.home .cover-pin .hero-card { --about-scale: .6; --about-drop: 3cqh; position: absolute; inset: 18px var(--gutter) 22px; width: auto; max-width: calc(var(--max) - var(--gutter) * 2); height: auto; min-height: 0; margin-inline: auto; background: none; pointer-events: none; }
+.home .cover-pin .hero-card { --about-scale: .5; position: absolute; inset: 18px var(--gutter) 22px; width: auto; max-width: max(var(--max) - var(--gutter) * 2, (100svh - var(--header-h) - 40px) * 1.45); height: auto; min-height: 0; margin-inline: auto; background: none; pointer-events: none; }
 .home .cover-pin .hero-card :is(a, button) { pointer-events: auto; }
 
 /* Starts in the middle of the screen and climbs to its place at the top. Uses `translate`, like the pointer parallax;
@@ -47,7 +47,7 @@
 /* The head: it grows from the middle of the screen as the works leave, a little past its size, and then steps aside.
    `scale` follows the scroll, `transform` the step aside and `translate` the pointer. */
 .home .cover-pin .hero-portrait {
-  --fh: 88cqh; bottom: auto; top: calc((100cqh - var(--fh)) / 2 + 2cqh); left: calc(50cqw - var(--fh) * 600 / 810 / 2); height: var(--fh); aspect-ratio: 600 / 810;
+  --fh: min(88cqh, 62cqw); bottom: auto; top: calc((100cqh - var(--fh)) / 2 + 2cqh); left: calc(50cqw - var(--fh) * 600 / 810 / 2); height: var(--fh); aspect-ratio: 600 / 810;
   scale: calc(.12 + var(--rise) * 1.02); opacity: calc(var(--rise) * 9 - .25); translate: calc(var(--px, 0) * 16px) calc(var(--py, 0) * 8px); will-change: scale;
 }
 .home .cover-stage .cover-pin .hero-portrait picture { display: contents; }
@@ -81,24 +81,36 @@
 .hero-facts div:nth-child(2) { --n: 1; } .hero-facts div:nth-child(3) { --n: 2; } .hero-facts div:nth-child(4) { --n: 3; }
 .hero-about .hero-lines a { --n: 4; } .hero-about .hero-lines a + a { --n: 5; }
 
-/* Wide: the head takes the left, and the surname, the facts and the links share the right column */
+/* Wide: the head takes the left half. The right one holds a single block, everything as wide as the surname: surname,
+   facts, links, and the narrator under them. Its rows have fixed heights, so the block can be centred against the head. */
 @container (min-aspect-ratio: 6 / 5) {
+  .home .cover-pin .hero-card > * {
+    --col: calc(var(--mast) * 3.05 * var(--about-scale)); --col-left: calc(75cqw - var(--col) / 2);
+    --row: clamp(29px, 5cqh, 44px); --links: 68px; --face: clamp(92px, min(9.8cqw, 17cqh), 148px);
+    --facts-at: calc(var(--mast) * var(--about-scale) + 3.4cqh);
+    --narrator-at: calc(var(--facts-at) + var(--row) * 4 + var(--links) + 4cqh);
+    --about-top: max(30px, calc((100cqh - var(--narrator-at) - var(--face)) / 2 + 6px));
+  }
   .home .hero-card.is-about .hero-portrait { transform: translateX(-29cqw) scale(.84); }
-  .home .hero-card.is-about .hero-name { transform: translateY(var(--about-drop)) scale(var(--about-scale)); }
-  .home .cover-pin .hero-about { top: calc(30px + var(--about-drop) + var(--mast) * var(--about-scale) + 3.4cqh); left: calc(50cqw - var(--mast) * 3.09 * (var(--about-scale) - .5)); width: calc(var(--mast) * 3.09 * var(--about-scale)); min-width: 500px; }
-}
-/* Low windows (small laptops): a smaller surname and tighter rows, so the links end above the narrator's bubble */
-@media (max-height: 740px) { .home .cover-pin .hero-card { --about-scale: .5; --about-drop: 0cqh; } }
-@container (min-aspect-ratio: 6 / 5) and (max-height: 640px) {
-  .home .cover-pin .hero-about { right: 0; width: auto; min-width: 0; }
-  .hero-facts div { padding: 4px 0; }
-  .home .cover-pin .hero-card .narrator .narrator-bubble { margin-bottom: 24px; padding: 11px 18px 13px; }
-}
-@container (min-aspect-ratio: 6 / 5) and (max-height: 780px) {
-  .home .cover-pin .hero-lines { flex-wrap: nowrap; justify-content: flex-start; gap: 48px; padding-top: 10px; }
-  .home .cover-pin .hero-lines a { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; padding-bottom: 0; }
-  .home .cover-pin .hero-lines b { font-size: 28px; }
+  /* It shrinks towards its top right corner, half its full width from the middle */
+  .home .hero-card.is-about .hero-name { transform: translate(calc(25cqw + var(--mast) * 1.545 * (var(--about-scale) - 1)), calc(var(--about-top) - 30px)) scale(var(--about-scale)); }
+  .home .cover-pin .hero-about { top: calc(var(--about-top) + var(--facts-at)); left: var(--col-left); width: var(--col); }
+  .hero-facts div { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; height: var(--row); padding: 0; }
+  .hero-facts dd { text-align: right; white-space: nowrap; }
+  .home .cover-pin .hero-lines { box-sizing: border-box; flex-wrap: nowrap; height: var(--links); padding-top: 14px; }
+  .home .cover-pin .hero-lines a { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 5px 8px; padding-bottom: 0; }
+  .home .cover-pin .hero-lines b { font-size: clamp(28px, 2.5cqw, 36px); }
   .home .cover-pin .hero-lines span { grid-column: 1 / -1; }
+  .home .cover-pin .hero-card .narrator.narrator { top: calc(var(--about-top) + var(--narrator-at)); right: auto; bottom: auto; left: var(--col-left); align-items: center; gap: 34px; width: var(--col); max-width: none; height: var(--face); }
+  .home .cover-pin .hero-card .narrator .narrator-character { width: var(--face); }
+  /* Always the full width that is left, so the character stays put while the lines change */
+  .home .cover-pin .hero-card .narrator .narrator-bubble { flex: 1; min-width: 0; max-width: none; margin: 0; font-size: clamp(15px, 1.25cqw, 18px); }
+}
+/* A phone on its side: no height for the narrator, so the block is just the information */
+@container (min-aspect-ratio: 6 / 5) and (max-height: 460px) {
+  .home .cover-pin .hero-card > * { --col: max(var(--mast) * 3.05 * var(--about-scale), 350px); --row: 27px; --links: 56px; --face: 0px; }
+  .home .cover-pin .hero-card .narrator.narrator { display: none; }
+  .home .cover-pin .hero-lines { padding-top: 10px; }
 }
 /* Tall: surname, then the head on the left with the narrator beside it, then the facts over the links.
    1.14 is the scale the head ends at, so it takes .8444 of --fh in width; the narrator gets what is left. */

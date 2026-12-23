@@ -1,3 +1,4 @@
 .photo-trail-area { position: relative; min-width: 0; }
 .photo-trail { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
 .photo-trail img { position: absolute; top: 0; left: 0; width: clamp(74px, 12.5vw, 190px); aspect-ratio: 4 / 5; object-fit: cover; opacity: 0; box-shadow: 0 18px 40px -16px rgb(0 0 0 / .8); }
+.photo-trail.is-wide img { width: clamp(108px, 16vw, 246px); aspect-ratio: 16 / 10; object-position: top; }

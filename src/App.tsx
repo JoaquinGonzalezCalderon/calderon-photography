@@ -9,7 +9,7 @@ import { CoverPortrait, CoverStage, type CoverWork } from './components/CoverSta
 import { Orbit } from './components/Orbit'
 import { ContactLink } from './components/ContactLink'
 import { PhotoTrail } from './components/PhotoTrail'
-import { useHalftone } from './components/useHalftone'
+import { DotPhoto, useHalftone } from './components/Halftone'
 import { SplitLetters, useMagnetic, usePointerParallax, useTilt } from './motion'
 
 type Transition = 'opening' | 'open' | 'closing'
@@ -498,7 +498,7 @@ function HomeCover({ onNavigate, onOpenAlbum, isReady }: { onNavigate: (area: Po
         <p className="case-rule"><span>{t.cases.photoRule}</span></p>
         <span className="case-thumbs case-thumbs-stacks">
           {photoStacks.map(({ album, photos }) => <span className="case-stack" key={album.id}>
-            {loadRest && photos.map((photo) => <img key={photo.id} src={photo.src} srcSet={`${photo.src} 640w, ${photo.medium} 1200w`} sizes="(max-width: 760px) 30vw, 180px" alt="" loading="lazy" />)}
+            {loadRest && photos.map((photo) => <span className="case-print" key={photo.id}><DotPhoto trigger=".case-photo" src={photo.src} srcSet={`${photo.src} 640w, ${photo.medium} 1200w`} sizes="(max-width: 760px) 30vw, 180px" loading="lazy" /></span>)}
           </span>)}
         </span>
         <span className="case-foot"><span>{t.cases.albums(albums.length)}</span><span className="case-cta">{t.cases.photoCta} <Arrow /></span></span>
@@ -586,10 +586,10 @@ function SystemsRotator({ load }: { load: boolean }) {
   </span>
 }
 
-function PageHead({ title, lede, trail, children }: { title: string; lede: string; /** Photos that pop up as the pointer crosses the title */ trail?: string[]; children?: ReactNode }) {
+function PageHead({ title, lede, trail, wideTrail, children }: { title: string; lede: string; /** Photos that pop up as the pointer crosses the title */ trail?: string[]; wideTrail?: boolean; children?: ReactNode }) {
   const heading = <h1 className="page-title"><span className="sr-only">{title}</span><SplitLetters text={title} /></h1>
   return <section className="page-head">
-    {trail ? <PhotoTrail photos={trail}>{heading}</PhotoTrail> : heading}
+    {trail ? <PhotoTrail photos={trail} wide={wideTrail}>{heading}</PhotoTrail> : heading}
     <div className="page-head-side">
       <p className="page-lede">{lede}</p>
       {children}
@@ -597,11 +597,14 @@ function PageHead({ title, lede, trail, children }: { title: string; lede: strin
   </section>
 }
 
+/** Screenshots that pop up across the title of the page: the ones that read well small */
+const systemsTrail = ['colon-home', 'may-home', 'tustreak-desktop', 'jgc-raygal', 'voidergoat-album', 'enjambre-drones', 'tfi-home', 'cuad-home', 'jgc-iphonepronu', 'cflap-board'].map((name) => `/areas/${name}.webp`)
+
 function SystemsPage() {
   const { t } = useI18n()
   useReveal('systems')
   return <main className="page systems">
-    <PageHead title={t.areas.systems} lede={t.systems.lede}>
+    <PageHead title={t.areas.systems} lede={t.systems.lede} trail={systemsTrail} wideTrail>
       <div className="page-head-links">
         <a className="pill-link" href={links.github} target="_blank" rel="noreferrer">GitHub <Arrow /></a>
         <a className="pill-link" href={links.linkedin} target="_blank" rel="noreferrer">LinkedIn <Arrow /></a>
@@ -1135,6 +1138,8 @@ const tilts = [-3, 2.5, -1.5, 3.5, -2.5, 1.5, -3.5]
 /** Loose prints in a random order that keeps rotating: the first print moves to the end and the rest slide over (FLIP). */
 function LooseBoard({ onOpenPhoto }: { onOpenPhoto: (photos: Photo[], index: number) => void }) {
   const [order, setOrder] = useState(() => [...loosePhotos].sort(() => Math.random() - 0.5))
+  // Each row develops one print after the other, in the order they first hung in
+  const [firstPlaces] = useState(() => new Map(order.map((photo, index) => [photo.id, index])))
   const boardRef = useRef<HTMLDivElement>(null)
   const before = useRef(new Map<string, DOMRect>())
   const paused = useRef(false)
@@ -1192,7 +1197,7 @@ function LooseBoard({ onOpenPhoto }: { onOpenPhoto: (photos: Photo[], index: num
   }, [order])
   return <div className="loose-board" ref={boardRef} data-reveal onPointerEnter={() => { paused.current = true }} onPointerLeave={() => { paused.current = false }} onFocus={() => { paused.current = true }} onBlur={() => { paused.current = false }}>
     {order.map((photo, index) => <button key={photo.id} data-id={photo.id} type="button" className={`loose-print${photo.orientation === 'portrait' ? ' is-portrait' : ''}`} style={{ '--r': `${tilts[index % tilts.length]}deg` } as CSSProperties} onClick={() => onOpenPhoto(order, index)} aria-label={t.photo.looseItem(index + 1, order.length)}>
-      <img src={photo.src} srcSet={`${photo.src} 640w, ${photo.medium} 1200w`} sizes="(max-width: 760px) 70vw, 360px" alt="" loading="lazy" width={photo.width} height={photo.height} />
+      <span className="loose-photo"><DotPhoto trigger=".loose-print" develop={(firstPlaces.get(photo.id)! % 6) * 260 + 300} src={photo.src} srcSet={`${photo.src} 640w, ${photo.medium} 1200w`} sizes="(max-width: 760px) 70vw, 360px" loading="lazy" width={photo.width} height={photo.height} /></span>
     </button>)}
   </div>
 }
@@ -1250,7 +1255,7 @@ function AlbumCard({ album, index, layout, onOpen }: { album: Album; index: numb
   const [coverIndex, setCoverIndex] = useState(0)
   const [hasRotated, setHasRotated] = useState(false)
   const [loadedCoverId, setLoadedCoverId] = useState<string | null>(null)
-  const halftone = useHalftone<HTMLButtonElement>()
+  const halftone = useHalftone('.album-card-open')
   const { t } = useI18n()
   useEffect(() => {
     if (coverPhotos.length < 2 || prefersReducedMotion()) return
@@ -1265,11 +1270,11 @@ function AlbumCard({ album, index, layout, onOpen }: { album: Album; index: numb
   const isCurrentCoverLoaded = loadedCoverId === currentCover.id
   const coverSizes = layout === 'pair' ? '(max-width: 760px) 100vw, 660px' : '(max-width: 760px) 100vw, 440px'
   return <article className={`album-card is-${layout}`} data-reveal="clip">
-    <button className="album-card-open" ref={halftone.trigger} onClick={onOpen} aria-label={t.photo.openAlbumCount(album.title, photos.length)}>
+    <button className="album-card-open" onClick={onOpen} aria-label={t.photo.openAlbumCount(album.title, photos.length)}>
       <span className="album-card-image">
         {hasRotated && <img className="album-cover-frame" src={previousCover.medium} srcSet={`${previousCover.medium} 960w, ${previousCover.large} 2048w`} sizes={coverSizes} alt="" decoding="async" />}
         <img key={currentCover.id} className={`album-cover-frame album-cover-current${isCurrentCoverLoaded ? ' is-loaded' : ''}${hasRotated && isCurrentCoverLoaded ? ' is-transitioning' : ''}`} src={currentCover.medium} srcSet={`${currentCover.medium} 960w, ${currentCover.large} 2048w`} sizes={coverSizes} alt="" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={(event) => { setLoadedCoverId(currentCover.id); halftone.show(event.currentTarget) }} />
-        <canvas className="album-card-dots" ref={halftone.canvas} aria-hidden="true" />
+        <canvas className="photo-dots" ref={halftone.canvas} aria-hidden="true" />
       </span>
       <span className="album-card-meta">
         <strong>{album.title}</strong>

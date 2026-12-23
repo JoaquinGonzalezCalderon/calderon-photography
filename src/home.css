@@ -152,16 +152,17 @@ a.case-card:hover { box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7); }
 .case-rule::before, .case-rule::after { flex: 1; height: 1px; background: currentColor; content: ''; opacity: .45; }
 
 .case-thumbs { position: relative; display: flex; align-items: center; justify-content: center; gap: 4cqw; width: 100%; padding: 10px 0; }
-.case-thumbs img { display: block; object-fit: cover; box-shadow: 0 18px 30px -14px rgb(0 0 0 / .65); transition: transform .6s var(--ease-out); }
+.case-print { overflow: hidden; box-shadow: 0 18px 30px -14px rgb(0 0 0 / .65); transition: transform .6s var(--ease-out); }
 
 
 .case-stack { position: relative; width: 22cqw; aspect-ratio: 3 / 4; }
-.case-stack img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
-.case-stack img:nth-child(1) { transform: rotate(-9deg) translateX(-16%); }
-.case-stack img:nth-child(2) { transform: rotate(7deg) translateX(14%); }
-@media (hover: hover) { .case-photo:hover .case-stack img:nth-child(1) { transform: rotate(-16deg) translate(-30%, 4%); } }
-@media (hover: hover) { .case-photo:hover .case-stack img:nth-child(2) { transform: rotate(14deg) translate(28%, 4%); } }
-@media (hover: hover) { .case-photo:hover .case-stack img:last-child { transform: translateY(-6%) scale(1.04); } }
+.case-print { position: absolute; inset: 0; border-radius: 10px; }
+.case-print img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.case-print:nth-child(1) { transform: rotate(-9deg) translateX(-16%); }
+.case-print:nth-child(2) { transform: rotate(7deg) translateX(14%); }
+@media (hover: hover) { .case-photo:hover .case-print:nth-child(1) { transform: rotate(-16deg) translate(-30%, 4%); } }
+@media (hover: hover) { .case-photo:hover .case-print:nth-child(2) { transform: rotate(14deg) translate(28%, 4%); } }
+@media (hover: hover) { .case-photo:hover .case-print:last-child { transform: translateY(-6%) scale(1.04); } }
 
 
 .case-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; width: 100%; font-size: 14px; opacity: .9; }

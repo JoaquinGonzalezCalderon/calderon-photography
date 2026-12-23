@@ -5,7 +5,7 @@ import './photo-trail.css'
   Photos that pop up along the pointer's path, after React Bits' ImageTrail (reactbits.dev, MIT + Commons Clause),
   redrawn with the browser's own animations. On touch screens they cross once from side to side. They are decoration.
 */
-export function PhotoTrail({ photos, children }: { photos: string[]; children: ReactNode }) {
+export function PhotoTrail({ photos, wide, children }: { photos: string[]; /** Screenshots instead of photos: wider than tall */ wide?: boolean; children: ReactNode }) {
   const area = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -20,13 +20,16 @@ export function PhotoTrail({ photos, children }: { photos: string[]; children: R
       const image = images[turn % images.length]
       if (!image.complete || !image.naturalWidth) return
       image.style.zIndex = String(++turn)
+      // Kept over the title, so no photo covers the text beside it
+      const half = image.offsetWidth / 2 - 24
+      x = Math.min(element.clientWidth - half, Math.max(half, x))
       const tilt = (Math.random() - .5) * 16
       const at = (left: number, top: number, scale: number, angle: number) => `translate(${left}px, ${top}px) translate(-50%, -50%) rotate(${angle}deg) scale(${scale})`
       image.getAnimations().forEach((animation) => animation.cancel())
       image.animate([
         { transform: at(x - dx * .6, y - dy * .6, .55, tilt * 1.8), opacity: 0, easing: 'cubic-bezier(.16, 1, .3, 1)' },
         { transform: at(x, y, 1, tilt), opacity: 1, offset: .38 },
-        { transform: at(x + dx * .12, y + dy * .12, 1, tilt), opacity: 1, offset: .66, easing: 'cubic-bezier(.65, 0, .35, 1)' },
+        { transform: at(Math.min(element.clientWidth - half, x + dx * .12), y + dy * .12, 1, tilt), opacity: 1, offset: .66, easing: 'cubic-bezier(.65, 0, .35, 1)' },
         { transform: at(x + dx * .3, y + dy * .3 + 24, .7, tilt * .4), opacity: 0 },
       ], { duration: 1250 })
     }
@@ -63,6 +66,6 @@ export function PhotoTrail({ photos, children }: { photos: string[]; children: R
 
   return <div className="photo-trail-area" ref={area}>
     {children}
-    <div className="photo-trail" aria-hidden="true">{photos.map((src) => <img key={src} data-src={src} alt="" decoding="async" />)}</div>
+    <div className={wide ? 'photo-trail is-wide' : 'photo-trail'} aria-hidden="true">{photos.map((src) => <img key={src} data-src={src} alt="" decoding="async" />)}</div>
   </div>
 }
