@@ -1,0 +1,27 @@
+.contact-list li .contact-link { position: relative; overflow: hidden; padding-inline: 0; }
+.contact-band, .contact-band i { font-style: normal; }
+.contact-band { position: absolute; z-index: 1; inset: 0; overflow: hidden; background: var(--accent); color: var(--accent-ink); pointer-events: none; transform: translateY(var(--edge, 101%)); transition: transform .55s var(--ease-out); }
+.contact-band-in { display: block; height: 100%; transform: translateY(calc(var(--edge, 101%) * -1)); transition: transform .55s var(--ease-out); }
+.contact-band-track { display: flex; align-items: center; width: max-content; height: 100%; animation: contact-band 22s linear infinite paused; }
+.contact-band-track > i { display: flex; flex: none; align-items: center; gap: 18px; padding-right: 18px; white-space: nowrap; }
+.contact-band b { font-family: var(--display); font-size: clamp(24px, 2.3vw, 32px); font-stretch: 80%; font-weight: 800; letter-spacing: -.01em; }
+.contact-band em { font-family: var(--sans); font-size: 16px; font-style: normal; font-weight: 550; }
+.contact-list li .contact-link .contact-band .arrow { color: inherit; font-size: 18px; transform: none; }
+.contact-link.is-placing .contact-band, .contact-link.is-placing .contact-band-in { transition: none; }
+.contact-link.is-over .contact-band, .contact-link.is-over .contact-band-in,
+.contact-link:focus-visible .contact-band, .contact-link:focus-visible .contact-band-in { transform: none; }
+.contact-link.is-over .contact-band-track, .contact-link:focus-visible .contact-band-track { animation-play-state: running; }
+@keyframes contact-band { to { transform: translateX(-50%); } }
+
+/* No pointer to follow on a phone: the band crosses the rows once, one after the other, when they come into view */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  .contact.is-in .contact-band { animation: band-pass 1.5s calc(.5s + var(--row, 0) * .16s) var(--ease-in-out) both; }
+  .contact.is-in .contact-band-in { animation: band-pass-in 1.5s calc(.5s + var(--row, 0) * .16s) var(--ease-in-out) both; }
+  .contact.is-in .contact-band-track { animation: contact-band 22s linear 1; }
+}
+@keyframes band-pass { from { transform: translateY(101%); } 35%, 65% { transform: none; } to { transform: translateY(-101%); } }
+@keyframes band-pass-in { from { transform: translateY(-101%); } 35%, 65% { transform: none; } to { transform: translateY(101%); } }
+@media (prefers-reduced-motion: reduce) {
+  .contact-band, .contact-band-in { transition: none; }
+  .contact-link .contact-band-track { animation: none; }
+}

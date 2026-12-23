@@ -16,7 +16,7 @@ const es = {
   langLabel: 'Idioma',
   areas: { systems: 'Sistemas', photography: 'Fotografía' },
   nav: { home: 'Calderón, inicio', sections: 'Secciones', contact: 'Contacto' },
-  footer: { titleTop: '¿Hacemos algo', titleBottom: 'juntos?', lede: 'Sitios, apps o fotos para tu marca o evento. Escribime y lo vemos.', place: 'Entre Ríos, Argentina' },
+  footer: { titleTop: '¿Hacemos algo', titleBottom: 'juntos?', lede: 'Sitios, apps o fotos para tu marca o evento. Escribime y lo vemos.', place: 'Entre Ríos, Argentina', calls: { whatsapp: 'Escribime por WhatsApp', instagram: 'Seguime en Instagram', linkedin: 'Conectemos en LinkedIn', github: 'Mirá el código en GitHub' } },
   news: {
     heading: 'Novedades',
     expand: 'Ver las novedades en grande',
@@ -249,7 +249,7 @@ const en: Messages = {
   langLabel: 'Language',
   areas: { systems: 'Systems', photography: 'Photography' },
   nav: { home: 'Calderón, home', sections: 'Sections', contact: 'Contact' },
-  footer: { titleTop: 'Shall we make', titleBottom: 'something?', lede: 'Websites, apps or photos for your brand or event. Drop me a line and we’ll figure it out.', place: 'Entre Ríos, Argentina' },
+  footer: { titleTop: 'Shall we make', titleBottom: 'something?', lede: 'Websites, apps or photos for your brand or event. Drop me a line and we’ll figure it out.', place: 'Entre Ríos, Argentina', calls: { whatsapp: 'Message me on WhatsApp', instagram: 'Follow me on Instagram', linkedin: 'Let’s connect on LinkedIn', github: 'See the code on GitHub' } },
   news: {
     heading: 'Latest updates',
     expand: 'Show updates larger',
@@ -480,7 +480,7 @@ const pt: Messages = {
   langLabel: 'Idioma',
   areas: { systems: 'Sistemas', photography: 'Fotografia' },
   nav: { home: 'Calderón, início', sections: 'Seções', contact: 'Contato' },
-  footer: { titleTop: 'Vamos fazer algo', titleBottom: 'juntos?', lede: 'Sites, apps ou fotos para a sua marca ou evento. Me escreve e a gente vê.', place: 'Entre Ríos, Argentina' },
+  footer: { titleTop: 'Vamos fazer algo', titleBottom: 'juntos?', lede: 'Sites, apps ou fotos para a sua marca ou evento. Me escreve e a gente vê.', place: 'Entre Ríos, Argentina', calls: { whatsapp: 'Me chama no WhatsApp', instagram: 'Me segue no Instagram', linkedin: 'Vamos nos conectar no LinkedIn', github: 'Veja o código no GitHub' } },
   news: {
     heading: 'Novidades',
     expand: 'Ver as novidades em tamanho grande',
@@ -711,7 +711,7 @@ const zh: Messages = {
   langLabel: '语言',
   areas: { systems: '系统', photography: '摄影' },
   nav: { home: 'Calderón，首页', sections: '栏目', contact: '联系' },
-  footer: { titleTop: '一起做点', titleBottom: '什么吧？', lede: '网站、应用，或为品牌和活动拍摄。给我留言，我们聊聊。', place: '阿根廷 · 恩特雷里奥斯' },
+  footer: { titleTop: '一起做点', titleBottom: '什么吧？', lede: '网站、应用，或为品牌和活动拍摄。给我留言，我们聊聊。', place: '阿根廷 · 恩特雷里奥斯', calls: { whatsapp: '在 WhatsApp 给我留言', instagram: '在 Instagram 关注我', linkedin: '在 LinkedIn 保持联系', github: '在 GitHub 看代码' } },
   news: {
     heading: '最新动态',
     expand: '放大显示最新动态',

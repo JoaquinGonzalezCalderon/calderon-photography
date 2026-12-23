@@ -7,6 +7,9 @@ import { Narrator } from './components/Narrator'
 import { RollingDigits, RollingText } from './components/Roll'
 import { CoverPortrait, CoverStage, type CoverWork } from './components/CoverStage'
 import { Orbit } from './components/Orbit'
+import { ContactLink } from './components/ContactLink'
+import { PhotoTrail } from './components/PhotoTrail'
+import { useHalftone } from './components/useHalftone'
 import { SplitLetters, useMagnetic, usePointerParallax, useTilt } from './motion'
 
 type Transition = 'opening' | 'open' | 'closing'
@@ -262,17 +265,17 @@ function LangSwitch() {
 function SiteFooter({ showContact, immediate }: { showContact: boolean; immediate?: boolean }) {
   const { t } = useI18n()
   const contacts = [
-    { label: 'WhatsApp', value: '11 3369-3052', href: links.whatsapp },
-    { label: 'Instagram', value: '@joaquinncalderon', href: site.instagramUrl },
-    { label: 'LinkedIn', value: 'Joaquín Gonzalez Calderón', href: links.linkedin },
-    { label: 'GitHub', value: 'JoaquinGonzalezCalderon', href: links.github },
+    { label: 'WhatsApp', value: '11 3369-3052', href: links.whatsapp, call: t.footer.calls.whatsapp },
+    { label: 'Instagram', value: '@joaquinncalderon', href: site.instagramUrl, call: t.footer.calls.instagram },
+    { label: 'LinkedIn', value: 'Joaquín Gonzalez Calderón', href: links.linkedin, call: t.footer.calls.linkedin },
+    { label: 'GitHub', value: 'JoaquinGonzalezCalderon', href: links.github, call: t.footer.calls.github },
   ]
   return <footer className="site-footer" id={showContact ? 'contacto' : undefined}>
     {showContact && <div className={immediate ? 'contact is-in' : 'contact'} data-reveal>
       <h2 className="contact-title doodle"><span className="reveal-line"><span>{t.footer.titleTop}</span></span><span className="reveal-line"><span>{t.footer.titleBottom}</span></span></h2>
       <p className="contact-lede">{t.footer.lede}</p>
       <ul className="contact-list">
-        {contacts.map((contact) => <li key={contact.label}><a href={contact.href} target="_blank" rel="noreferrer"><span>{contact.label}</span><strong>{contact.value}</strong><Arrow /></a></li>)}
+        {contacts.map((contact, row) => <li key={contact.label} style={{ '--row': row } as CSSProperties}><ContactLink {...contact}><Arrow /></ContactLink></li>)}
       </ul>
     </div>}
     <div className="footer-base">
@@ -583,9 +586,10 @@ function SystemsRotator({ load }: { load: boolean }) {
   </span>
 }
 
-function PageHead({ title, lede, children }: { title: string; lede: string; children?: ReactNode }) {
+function PageHead({ title, lede, trail, children }: { title: string; lede: string; /** Photos that pop up as the pointer crosses the title */ trail?: string[]; children?: ReactNode }) {
+  const heading = <h1 className="page-title"><span className="sr-only">{title}</span><SplitLetters text={title} /></h1>
   return <section className="page-head">
-    <h1 className="page-title"><span className="sr-only">{title}</span><SplitLetters text={title} /></h1>
+    {trail ? <PhotoTrail photos={trail}>{heading}</PhotoTrail> : heading}
     <div className="page-head-side">
       <p className="page-lede">{lede}</p>
       {children}
@@ -1211,10 +1215,11 @@ function PhotographyPage({ albums, onOpenAlbum, onOpenPhoto }: { albums: Album[]
     })
     return [items, owners] as const
   }, [albums, t])
+  const trail = useMemo(() => albums.map((album) => albumCover(album).src), [albums])
   const featured = albums[activeAlbumIndex]
   useReveal('photography')
   return <main className="page photography">
-    <PageHead title={t.areas.photography} lede={t.photo.lede}>
+    <PageHead title={t.areas.photography} lede={t.photo.lede} trail={trail}>
       <p className="page-meta">{t.photo.meta(albums.length, totalPhotos)}</p>
     </PageHead>
     <Orbit items={orbitItems} label={t.photo.orbit} onSelect={(index) => onOpenAlbum(albums[orbitAlbumIndex[index]])} onActiveChange={(index) => setActiveAlbumIndex(orbitAlbumIndex[index])}>
@@ -1245,6 +1250,7 @@ function AlbumCard({ album, index, layout, onOpen }: { album: Album; index: numb
   const [coverIndex, setCoverIndex] = useState(0)
   const [hasRotated, setHasRotated] = useState(false)
   const [loadedCoverId, setLoadedCoverId] = useState<string | null>(null)
+  const halftone = useHalftone<HTMLButtonElement>()
   const { t } = useI18n()
   useEffect(() => {
     if (coverPhotos.length < 2 || prefersReducedMotion()) return
@@ -1259,10 +1265,11 @@ function AlbumCard({ album, index, layout, onOpen }: { album: Album; index: numb
   const isCurrentCoverLoaded = loadedCoverId === currentCover.id
   const coverSizes = layout === 'pair' ? '(max-width: 760px) 100vw, 660px' : '(max-width: 760px) 100vw, 440px'
   return <article className={`album-card is-${layout}`} data-reveal="clip">
-    <button className="album-card-open" onClick={onOpen} aria-label={t.photo.openAlbumCount(album.title, photos.length)}>
+    <button className="album-card-open" ref={halftone.trigger} onClick={onOpen} aria-label={t.photo.openAlbumCount(album.title, photos.length)}>
       <span className="album-card-image">
         {hasRotated && <img className="album-cover-frame" src={previousCover.medium} srcSet={`${previousCover.medium} 960w, ${previousCover.large} 2048w`} sizes={coverSizes} alt="" decoding="async" />}
-        <img key={currentCover.id} className={`album-cover-frame album-cover-current${isCurrentCoverLoaded ? ' is-loaded' : ''}${hasRotated && isCurrentCoverLoaded ? ' is-transitioning' : ''}`} src={currentCover.medium} srcSet={`${currentCover.medium} 960w, ${currentCover.large} 2048w`} sizes={coverSizes} alt="" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={() => setLoadedCoverId(currentCover.id)} />
+        <img key={currentCover.id} className={`album-cover-frame album-cover-current${isCurrentCoverLoaded ? ' is-loaded' : ''}${hasRotated && isCurrentCoverLoaded ? ' is-transitioning' : ''}`} src={currentCover.medium} srcSet={`${currentCover.medium} 960w, ${currentCover.large} 2048w`} sizes={coverSizes} alt="" loading={index < 2 ? 'eager' : 'lazy'} decoding="async" onLoad={(event) => { setLoadedCoverId(currentCover.id); halftone.show(event.currentTarget) }} />
+        <canvas className="album-card-dots" ref={halftone.canvas} aria-hidden="true" />
       </span>
       <span className="album-card-meta">
         <strong>{album.title}</strong>
